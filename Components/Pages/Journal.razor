@@ -1,0 +1,57 @@
+﻿@page "/"
+@inject DayNote.Services.ThemeService Theme
+@inject DayNote.Services.DatabaseService Db
+
+<RequirePin>
+    <div class="body">
+        <h1>Welcome to DayNote.</h1>
+
+        <button @onclick="ChangeTheme">
+            Switch to @(Theme.Current == "dark" ? "Light" : "Dark") Theme
+        </button>
+    </div>
+</RequirePin>
+
+<div>
+    <h2>Notes</h2>
+
+    <button class="btn btn-primary" @onclick="AddSample">Add sample note</button>
+
+    @if (notes is null)
+    {
+        <p>Loading…</p>
+    }
+    else
+    {
+        <ul>
+            @foreach (var n in notes)
+            {
+                <li>@n.Title (@n.CreatedAt.ToLocalTime())</li>
+            }
+        </ul>
+    }
+</div>
+
+@code {
+    List<DayNote.Models.Note>? notes;
+
+    protected override async Task OnInitializedAsync()
+    {
+        notes = await Db.GetNotesAsync();
+    }
+
+    void ChangeTheme()
+    {
+        var next = Theme.Current == "dark" ? "light" : "dark";
+        Theme.Set(next);
+        StateHasChanged();
+    }
+
+    async Task AddSample()
+    {
+        var note = new DayNote.Models.Note { Title = "Sample", Content = "Hello from SQLite" };
+        await Db.SaveNoteAsync(note);
+        notes = await Db.GetNotesAsync();
+        StateHasChanged();
+    }
+}

@@ -1,0 +1,179 @@
+/* /Components/Layout/MainLayout.razor.rz.scp.css */
+.page[b-qgg8kjkzcg] {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--bg);
+    color: var(--text);
+}
+
+main[b-qgg8kjkzcg] {
+    flex: 1;
+}
+
+.sidebar[b-qgg8kjkzcg] {
+    background-image: linear-gradient( 180deg, var(--sidebar-top) 0%, var(--sidebar-bottom) 70% );
+}
+
+.top-row[b-qgg8kjkzcg] {
+    background-color: var(--topbar);
+    border-bottom: 1px solid #d6d5d5;
+    justify-content: flex-end;
+    height: 3.5rem;
+    display: flex;
+    align-items: center;
+}
+
+    .top-row[b-qgg8kjkzcg]  a,
+    .top-row[b-qgg8kjkzcg]  .btn-link {
+        white-space: nowrap;
+        margin-left: 1.5rem;
+        text-decoration: none;
+    }
+
+        .top-row[b-qgg8kjkzcg]  a:hover,
+        .top-row[b-qgg8kjkzcg]  .btn-link:hover {
+            text-decoration: underline;
+        }
+
+        .top-row[b-qgg8kjkzcg]  a:first-child {
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+@media (max-width: 640.98px) {
+    .top-row[b-qgg8kjkzcg] {
+        justify-content: space-between;
+    }
+
+        .top-row[b-qgg8kjkzcg]  a,
+        .top-row[b-qgg8kjkzcg]  .btn-link {
+            margin-left: 0;
+        }
+}
+
+@media (min-width: 641px) {
+    .page[b-qgg8kjkzcg] {
+        flex-direction: row;
+    }
+
+    .sidebar[b-qgg8kjkzcg] {
+        width: 250px;
+        height: 100vh;
+        position: sticky;
+        top: 0;
+    }
+
+    .top-row[b-qgg8kjkzcg] {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+    }
+
+        .top-row.auth[b-qgg8kjkzcg]  a:first-child {
+            flex: 1;
+            text-align: right;
+            width: 0;
+        }
+
+    .top-row[b-qgg8kjkzcg],
+    article[b-qgg8kjkzcg] {
+        padding-left: 2rem !important;
+        padding-right: 1.5rem !important;
+    }
+}
+/* /Components/Layout/NavMenu.razor.rz.scp.css */
+.navbar-toggler[b-sww5oseaii] {
+    appearance: none;
+    cursor: pointer;
+    width: 3.5rem;
+    height: 2.5rem;
+    color: var(--text);
+    position: absolute;
+    top: 0.5rem;
+    right: 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255, 255, 255, 0.55%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e") no-repeat center/1.75rem rgba(255, 255, 255, 0.1);
+}
+
+    .navbar-toggler:checked[b-sww5oseaii] {
+        background-color: rgba(255, 255, 255, 0.5);
+    }
+
+.top-row[b-sww5oseaii] {
+    height: 3.5rem;
+    background-color: var(--topbar); /* was rgba(0,0,0,0.4) */
+}
+
+.navbar-brand[b-sww5oseaii] {
+    font-size: 1.1rem;
+    color: var(--text);
+}
+
+.bi[b-sww5oseaii] {
+    display: inline-block;
+    position: relative;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-right: 0.75rem;
+    top: -1px;
+    background-size: cover;
+}
+
+/* keep the icons white if you like; or use var(--text) by changing SVG fill */
+
+.nav-item[b-sww5oseaii] {
+    font-size: 0.9rem;
+    padding-bottom: 0.5rem;
+}
+
+    .nav-item:first-of-type[b-sww5oseaii] {
+        padding-top: 1rem;
+    }
+
+    .nav-item:last-of-type[b-sww5oseaii] {
+        padding-bottom: 1rem;
+    }
+
+    .nav-item[b-sww5oseaii]  a {
+        color: var(--text); /* was #d7d7d7 */
+        border-radius: 4px;
+        height: 3rem;
+        display: flex;
+        align-items: center;
+        line-height: 3rem;
+    }
+
+        .nav-item[b-sww5oseaii]  a.active {
+            background-color: var(--sidebar-bottom); /* themed */
+            color: var(--text);
+        }
+
+        .nav-item[b-sww5oseaii]  a:hover {
+            background-color: rgba(255,255,255,0.1); /* optional: can keep */
+            color: var(--text);
+        }
+
+.nav-scrollable[b-sww5oseaii] {
+    display: none;
+}
+
+.navbar-toggler:checked ~ .nav-scrollable[b-sww5oseaii] {
+    display: block;
+}
+
+@media (min-width: 641px) {
+    .navbar-toggler[b-sww5oseaii] {
+        display: none;
+    }
+
+    .nav-scrollable[b-sww5oseaii] {
+        display: block;
+        height: calc(100vh - 3.5rem);
+        overflow-y: auto;
+    }
+}
+/* /Components/Pages/Journal.razor.rz.scp.css */
+.body[b-8k44rx0o6q]{
+   
+}

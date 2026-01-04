@@ -1,0 +1,44 @@
+﻿@inherits LayoutComponentBase
+@using DayNote.Components.Auth
+@using Microsoft.Extensions.Logging
+@implements IDisposable
+@inject DayNote.Services.ThemeService Theme
+@inject Microsoft.Extensions.Logging.ILogger<MainLayout> Logger
+
+<div data-theme="@Theme.Current">
+    <div class="page">
+        <div class="sidebar">
+            <NavMenu />
+        </div>
+
+        <main>
+            @Body
+        </main>
+    </div>
+</div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        try
+        {
+            Theme.Load();
+            Theme.ThemeChanged += OnThemeChanged;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error during MainLayout initialization");
+            throw;
+        }
+    }
+
+    void OnThemeChanged()
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        Theme.ThemeChanged -= OnThemeChanged;
+    }
+}

@@ -1,0 +1,133 @@
+﻿/* Light theme: white + orange accent */
+[data-theme="light"] {
+    --bg: #ffffff; /* page background: pure white */
+    --surface: #ffffff; /* cards, panels */
+    --text: #111111; /* primary text: near-black for contrast */
+    --muted: #6b6b6b; /* secondary text */
+    --link: #d95a00; /* orange link */
+    --accent: #ff7a1a; /* primary accent (buttons, highlights) */
+    --accent-contrast: #ffffff; /* text on accent */
+    --btn-bg: var(--accent);
+    --btn-border: #cc5f00;
+    --topbar: #ffffff;
+    --sidebar-top: #fff7f2; /* subtle warm gradient start */
+    --sidebar-bottom: #ffe9d6; /* subtle warm gradient end */
+    --statusbar-bg: #ffffff;
+    --card-border: #ececec;
+    --focus-ring: rgba(255,122,26,0.25);
+    --error-bg: #b32121;
+    --shadow: 0 1px 3px rgba(16,16,16,0.06);
+}
+
+/* Dark theme: deep charcoal + warm orange accent */
+[data-theme="dark"] {
+    --bg: #0b0b0d; /* near-black background */
+    --surface: #0f1113; /* slightly lighter for panels */
+    --text: #f5f5f5; /* light text */
+    --muted: #b9b9b9; /* secondary text */
+    --link: #ffb57a; /* lighter orange for links */
+    --accent: #ff8c42; /* vivid orange accent for CTAs */
+    --accent-contrast: #1b1410; /* dark text on orange */
+    --btn-bg: var(--accent);
+    --btn-border: #e07a2e;
+    --topbar: #0d0f11;
+    --sidebar-top: #071018; /* deep cool start */
+    --sidebar-bottom: #2a0e00; /* warm dark end */
+    --statusbar-bg: #0d0f11;
+    --card-border: rgba(255,255,255,0.04);
+    --focus-ring: rgba(255,140,66,0.18);
+    --error-bg: #802020;
+    --shadow: 0 1px 4px rgba(0,0,0,0.6);
+}
+/* <<< important closing brace */
+
+/*#if (SampleContent)*/
+html, body {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+}
+
+a, .btn-link {
+    color: var(--link);
+}
+
+.btn-primary {
+    color: var(--accent-contrast);
+    background-color: var(--btn-bg);
+    border-color: var(--btn-border);
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+    box-shadow: 0 0 0 0.1rem var(--accent-contrast), 0 0 0 0.25rem var(--focus-ring);
+}
+
+.content {
+    padding-top: 1.1rem;
+}
+/*#endif*/
+
+h1:focus {
+    outline: none;
+}
+
+.valid.modified:not([type=checkbox]) {
+    outline: 1px solid #26b050;
+}
+
+.invalid {
+    outline: 1px solid #e50000;
+}
+
+.validation-message {
+    color: #e50000;
+}
+
+#blazor-error-ui {
+    background: lightyellow;
+    bottom: 0;
+    box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.2);
+    display: none;
+    left: 0;
+    padding: 0.6rem 1.25rem 0.7rem 1.25rem;
+    position: fixed;
+    width: 100%;
+    z-index: 1000;
+}
+
+    #blazor-error-ui .dismiss {
+        cursor: pointer;
+        position: absolute;
+        right: 0.75rem;
+        top: 0.5rem;
+    }
+
+.blazor-error-boundary {
+    background-color: var(--error-bg);
+    padding: 1rem 1rem 1rem 3.7rem;
+    color: white;
+}
+
+    .blazor-error-boundary::after {
+        content: "An error has occurred.";
+    }
+
+.status-bar-safe-area {
+    display: none;
+}
+
+@supports (-webkit-touch-callout: none) {
+    .status-bar-safe-area {
+        display: flex;
+        position: sticky;
+        top: 0;
+        height: env(safe-area-inset-top);
+        background-color: var(--statusbar-bg);
+        width: 100%;
+        z-index: 1;
+    }
+
+    .flex-column, .navbar-brand {
+        padding-left: env(safe-area-inset-left);
+    }
+}
