@@ -1,0 +1,201 @@
+@page "/note/{Id:int?}"
+@inject DayNote.Services.DatabaseService Db
+@inject NavigationManager Nav
+@using DayNote.Models
+@using Microsoft.AspNetCore.Components.Forms
+
+<EditForm Model="note" OnValidSubmit="SaveAsync">
+    <div class="form-group" style="margin-top:.5rem">
+        <label>Title</label>
+        <InputText class="form-control" @bind-Value="note.Title" />
+    </div>
+
+    <div style="margin-top:.5rem">
+        <label>Content</label>
+        <MarkdownEditorNoJs @bind-Value="note.Content" Rows="12" />
+    </div>
+
+    <section style="margin-top:.75rem; border:1px solid var(--card-border); padding: .75rem; border-radius:6px">
+        <strong>Mood</strong>
+
+        <div style="margin-top:.5rem">
+            <div><em>Primary (required)</em></div>
+
+            <!-- InputRadioGroup avoids duplicate value attributes -->
+            <InputRadioGroup @bind-Value="note.PrimaryMood">
+                <div style="display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.4rem">
+                    @foreach (var m in moods)
+                    {
+                        <label style="display:flex; align-items:center; gap:.35rem;">
+                            <InputRadio Value="@m" />
+                            <span style="padding:.25rem .5rem; border-radius:12px; background:#eee;">@m</span>
+                        </label>
+                    }
+                </div>
+            </InputRadioGroup>
+        </div>
+
+        <div style="margin-top:.6rem">
+            <div><em>Secondary (optional — up to 2)</em></div>
+            <div style="display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.4rem">
+                @foreach (var m in moods)
+                {
+                    var isChecked = selectedSecondary.Contains(m);
+                    <label style="display:flex; align-items:center; gap:.35rem;">
+                        <!-- use onclick to avoid Razor delegate return mismatch -->
+                        <input type="checkbox" checked="@isChecked" @onclick="() => ToggleSecondary(m)" />
+                        <span style="padding:.2rem .45rem; border-radius:10px; background:#f5f5f5;">@m</span>
+                    </label>
+                }
+            </div>
+            @if (!string.IsNullOrEmpty(secondaryMessage))
+            {
+                <div class="validation-message" style="margin-top:.4rem">@secondaryMessage</div>
+            }
+        </div>
+    </section>
+
+    <section style="margin-top:.75rem; border:1px solid var(--card-border); padding: .75rem; border-radius:6px">
+        <strong>Tags</strong>
+
+        <div style="margin-top:.5rem">
+            <div><em>Suggested tags</em></div>
+            <div style="display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.4rem">
+                @foreach (var t in suggestedTags)
+                {
+                    var isSel = selectedTags.Contains(t);
+                    <button type="button" class="btn btn-sm @(isSel ? "btn-primary" : "btn-outline-secondary")" @onclick="() => ToggleTag(t)">@t</button>
+                }
+            </div>
+
+            <div style="margin-top:.6rem; display:flex; gap:.5rem; align-items:center">
+                <input class="form-control" placeholder="Add custom tag" @bind="newTag" />
+                <button class="btn btn-sm btn-primary" type="button" @onclick="AddCustomTag">Add</button>
+            </div>
+
+            <div style="margin-top:.6rem">
+                <div><em>Selected tags</em></div>
+                <div style="display:flex; gap:.4rem; flex-wrap:wrap; margin-top:.4rem">
+                    @foreach (var t in selectedTags)
+                    {
+                        <span class="badge bg-light text-dark" style="padding:.35rem .5rem; border-radius:8px;">
+                            @t <button class="btn btn-sm btn-link" style="padding:0 0 0 .4rem" @onclick="() => RemoveTag(t)">×</button>
+                        </span>
+                    }
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div style="margin-top:.8rem; display:flex; gap:.5rem">
+        <button class="btn btn-primary" type="submit">Save</button>
+        <button class="btn btn-link" @onclick="Cancel" type="button">Cancel</button>
+    </div>
+
+    @if (!string.IsNullOrEmpty(saveMessage))
+    {
+        <div class="validation-message" style="margin-top:.5rem">@saveMessage</div>
+    }
+</EditForm>
+
+@code {
+    [Parameter] public int? Id { get; set; }
+
+    Note note = new Note();
+    string? saveMessage;
+    string? secondaryMessage;
+    readonly string[] moods = new[] { "Happy", "Sad", "Neutral", "Anxious", "Excited", "Tired", "Angry", "Calm", "Grateful" };
+    HashSet<string> selectedSecondary = new();
+    List<string> suggestedTags = new();
+    HashSet<string> selectedTags = new(StringComparer.OrdinalIgnoreCase);
+    string newTag = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Id.HasValue)
+        {
+            var existing = await Db.GetNoteAsync(Id.Value);
+            if (existing != null)
+            {
+                note = existing;
+                if (!string.IsNullOrWhiteSpace(note.SecondaryMoods))
+                {
+                    foreach (var s in note.SecondaryMoods.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                        selectedSecondary.Add(s);
+                }
+                if (!string.IsNullOrWhiteSpace(note.Tags))
+                {
+                    foreach (var t in note.Tags.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                        selectedTags.Add(t);
+                }
+            }
+        }
+
+        var existingTags = await Db.GetAllTagsAsync();
+        var builtin = new[] { "Work", "Personal", "Idea", "Important", "Health", "Travel", "Gratitude" };
+        suggestedTags = builtin.Union(existingTags).Where(t => !string.IsNullOrWhiteSpace(t)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+    }
+
+    async Task SaveAsync()
+    {
+        if (string.IsNullOrWhiteSpace(note.PrimaryMood))
+        {
+            saveMessage = "Please choose a primary mood.";
+            StateHasChanged();
+            return;
+        }
+
+        note.SecondaryMoods = string.Join(',', selectedSecondary);
+        note.Tags = string.Join(',', selectedTags);
+
+        try
+        {
+            await Db.SaveNoteAsync(note);
+            Nav.NavigateTo("/");
+        }
+        catch (Exception ex)
+        {
+            // Surface save failure to user for debugging/visibility
+            saveMessage = $"Save failed: {ex.Message}";
+            StateHasChanged();
+        }
+    }
+
+    void ToggleSecondary(string mood)
+    {
+        if (selectedSecondary.Contains(mood))
+        {
+            selectedSecondary.Remove(mood);
+            secondaryMessage = null;
+        }
+        else
+        {
+            if (selectedSecondary.Count >= 2)
+            {
+                secondaryMessage = "You can select up to two secondary moods.";
+                return;
+            }
+            selectedSecondary.Add(mood);
+            secondaryMessage = null;
+        }
+    }
+
+    void ToggleTag(string tag)
+    {
+        if (selectedTags.Contains(tag)) selectedTags.Remove(tag);
+        else selectedTags.Add(tag);
+    }
+
+    void AddCustomTag()
+    {
+        var t = (newTag ?? string.Empty).Trim();
+        if (string.IsNullOrWhiteSpace(t)) return;
+        if (t.Contains(',')) t = t.Replace(",", "-"); // disallow commas in tags
+        if (!selectedTags.Contains(t)) selectedTags.Add(t);
+        newTag = string.Empty;
+    }
+
+    void RemoveTag(string tag) => selectedTags.Remove(tag);
+
+    void Cancel() => Nav.NavigateTo("/");
+}

@@ -1,6 +1,44 @@
-﻿<Router AppAssembly="@typeof(MauiProgram).Assembly">
+﻿@inject DayNote.Services.PinService PinSvc
+@inject NavigationManager Nav
+
+<Router AppAssembly="@typeof(MauiProgram).Assembly">
     <Found Context="routeData">
-        <RouteView RouteData="@routeData" DefaultLayout="@typeof(Layout.MainLayout)" />
+        @if (PinSvc.IsLocked && routeData.PageType.FullName != "DayNote.Components.Pages.PinAuthentication")
+        {
+            <!-- Show PIN page with empty layout when locked and not already on pin page -->
+            <RouteView RouteData="@routeData" DefaultLayout="@typeof(Layout.EmptyLayout)" />
+        }
+        else
+        {
+            <!-- Show requested page with MainLayout when unlocked or on pin page -->
+            <RouteView RouteData="@routeData" DefaultLayout="@typeof(Layout.MainLayout)" />
+        }
         <FocusOnNavigate RouteData="@routeData" Selector="h1" />
     </Found>
+    <NotFound>
+        <PageTitle>Not found</PageTitle>
+        <LayoutView Layout="@typeof(Layout.MainLayout)">
+            <p role="alert">Sorry, there's nothing at this address.</p>
+        </LayoutView>
+    </NotFound>
 </Router>
+
+@code {
+    protected override void OnInitialized()
+    {
+        PinSvc.Initialize();
+        
+        if (PinSvc.IsLocked && !Nav.Uri.Contains("/pin"))
+        {
+            Nav.NavigateTo("/pin", true);
+        }
+
+        // Subscribe to PIN state changes to force re-render
+        PinSvc.PinStateChanged += OnPinStateChanged;
+    }
+
+    private void OnPinStateChanged()
+    {
+        InvokeAsync(StateHasChanged);
+    }
+}

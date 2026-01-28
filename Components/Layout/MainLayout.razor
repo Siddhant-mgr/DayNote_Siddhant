@@ -1,6 +1,7 @@
-﻿@inherits LayoutComponentBase
-@using DayNote.Components.Auth
+﻿@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Routing
 @using Microsoft.Extensions.Logging
+@inherits LayoutComponentBase
 @implements IDisposable
 @inject DayNote.Services.ThemeService Theme
 @inject Microsoft.Extensions.Logging.ILogger<MainLayout> Logger
@@ -32,10 +33,7 @@
         }
     }
 
-    void OnThemeChanged()
-    {
-        InvokeAsync(StateHasChanged);
-    }
+    void OnThemeChanged() => InvokeAsync(StateHasChanged);
 
     public void Dispose()
     {

@@ -15,40 +15,43 @@ main[b-qgg8kjkzcg] {
 }
 
 .top-row[b-qgg8kjkzcg] {
-    background-color: var(--topbar);
-    border-bottom: 1px solid #d6d5d5;
+    background: linear-gradient(90deg, #ff8c42 0%, #ff7a1a 100%);
+    border-bottom: 1px solid rgba(255, 140, 66, 0.3);
     justify-content: flex-end;
     height: 3.5rem;
     display: flex;
     align-items: center;
+    box-shadow: 0 2px 8px rgba(255, 140, 66, 0.2);
 }
 
-    .top-row[b-qgg8kjkzcg]  a,
-    .top-row[b-qgg8kjkzcg]  .btn-link {
-        white-space: nowrap;
-        margin-left: 1.5rem;
-        text-decoration: none;
-    }
+.top-row[b-qgg8kjkzcg]  a,
+.top-row[b-qgg8kjkzcg]  .btn-link {
+    white-space: nowrap;
+    margin-left: 1.5rem;
+    text-decoration: none;
+    color: white;
+}
 
-        .top-row[b-qgg8kjkzcg]  a:hover,
-        .top-row[b-qgg8kjkzcg]  .btn-link:hover {
-            text-decoration: underline;
-        }
+.top-row[b-qgg8kjkzcg]  a:hover,
+.top-row[b-qgg8kjkzcg]  .btn-link:hover {
+    text-decoration: underline;
+    color: #fff;
+}
 
-        .top-row[b-qgg8kjkzcg]  a:first-child {
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
+.top-row[b-qgg8kjkzcg]  a:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
 
 @media (max-width: 640.98px) {
     .top-row[b-qgg8kjkzcg] {
         justify-content: space-between;
     }
 
-        .top-row[b-qgg8kjkzcg]  a,
-        .top-row[b-qgg8kjkzcg]  .btn-link {
-            margin-left: 0;
-        }
+    .top-row[b-qgg8kjkzcg]  a,
+    .top-row[b-qgg8kjkzcg]  .btn-link {
+        margin-left: 0;
+    }
 }
 
 @media (min-width: 641px) {
@@ -57,7 +60,7 @@ main[b-qgg8kjkzcg] {
     }
 
     .sidebar[b-qgg8kjkzcg] {
-        width: 250px;
+        width: 320px;
         height: 100vh;
         position: sticky;
         top: 0;
@@ -69,11 +72,11 @@ main[b-qgg8kjkzcg] {
         z-index: 1;
     }
 
-        .top-row.auth[b-qgg8kjkzcg]  a:first-child {
-            flex: 1;
-            text-align: right;
-            width: 0;
-        }
+    .top-row.auth[b-qgg8kjkzcg]  a:first-child {
+        flex: 1;
+        text-align: right;
+        width: 0;
+    }
 
     .top-row[b-qgg8kjkzcg],
     article[b-qgg8kjkzcg] {

@@ -1,0 +1,337 @@
+@page "/settings"
+@inject DayNote.Services.ThemeService ThemeSvc
+@inject DayNote.Services.PinService PinSvc
+@inject DayNote.Services.PdfService PdfSvc
+@inject DayNote.Services.DatabaseService DbSvc
+@inject NavigationManager Nav
+
+<div class="settings-container">
+    <h1>Settings</h1>
+
+    <!-- Customization Section -->
+    <section class="settings-section">
+        <h2>Customization</h2>
+        <div class="settings-group">
+            <label for="theme-select">Theme:</label>
+            <select id="theme-select" class="form-select" value="@ThemeSvc.Current" @onchange="HandleThemeChange">
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+            </select>
+        </div>
+    </section>
+
+    <!-- Export PDF Section -->
+    <section class="settings-section">
+        <h2>Export</h2>
+        <div class="settings-group">
+            <label>Export Notes to PDF</label>
+            <p class="description">Download your notes within a selected date range as a PDF file.</p>
+            
+            <div class="date-range-inputs">
+                <div class="input-group">
+                    <label for="export-from">From:</label>
+                    <input type="date" id="export-from" class="form-control" @bind="@exportFromDate" />
+                </div>
+                <div class="input-group">
+                    <label for="export-to">To:</label>
+                    <input type="date" id="export-to" class="form-control" @bind="@exportToDate" />
+                </div>
+            </div>
+
+            @if (!string.IsNullOrEmpty(exportMessage))
+            {
+                <div class="alert alert-info">@exportMessage</div>
+            }
+
+            @if (!string.IsNullOrEmpty(exportError))
+            {
+                <div class="alert alert-danger">@exportError</div>
+            }
+
+            <button class="btn btn-primary" @onclick="HandleExportPdf" disabled="@isExporting">
+                @if (isExporting)
+                {
+                    <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                    <span>Exporting...</span>
+                }
+                else
+                {
+                    <span class="bi bi-download me-2"></span>
+                    <span>Export to PDF</span>
+                }
+            </button>
+        </div>
+    </section>
+
+    <!-- PIN Protection Section -->
+    <section class="settings-section">
+        <h2>Security - PIN Protection</h2>
+        
+        @if (!PinSvc.HasPin())
+        {
+            <div class="settings-group">
+                <p class="description">Set a PIN to protect your DayNote from unauthorized access.</p>
+                
+                <div class="input-group">
+                    <label for="new-pin">Create PIN (4-6 digits):</label>
+                    <input type="password" id="new-pin" class="form-control" @bind="@newPin" 
+                           placeholder="Enter 4-6 digits" maxlength="6" />
+                </div>
+
+                <div class="input-group">
+                    <label for="confirm-pin">Confirm PIN:</label>
+                    <input type="password" id="confirm-pin" class="form-control" @bind="@confirmPin" 
+                           placeholder="Confirm PIN" maxlength="6" />
+                </div>
+
+                @if (!string.IsNullOrEmpty(pinMessage))
+                {
+                    <div class="alert alert-info">@pinMessage</div>
+                }
+
+                @if (!string.IsNullOrEmpty(pinError))
+                {
+                    <div class="alert alert-danger">@pinError</div>
+                }
+
+                <button class="btn btn-success" @onclick="HandleSetPin">
+                    <span class="bi bi-shield-lock me-2"></span>
+                    <span>Set PIN</span>
+                </button>
+            </div>
+        }
+        else
+        {
+            <div class="settings-group">
+                <p class="description">PIN is currently enabled.</p>
+
+                <div class="pin-status">
+                    <span class="badge bg-success">
+                        <span class="bi bi-check-circle me-2"></span>PIN Enabled
+                    </span>
+                </div>
+
+                <div class="input-group">
+                    <label for="current-pin">Current PIN:</label>
+                    <input type="password" id="current-pin" class="form-control" @bind="@currentPin" 
+                           placeholder="Enter current PIN" maxlength="6" />
+                </div>
+
+                <div class="input-group">
+                    <label for="new-pin-change">New PIN (leave blank to keep current):</label>
+                    <input type="password" id="new-pin-change" class="form-control" @bind="@newPinChange" 
+                           placeholder="Enter new PIN" maxlength="6" />
+                </div>
+
+                @if (!string.IsNullOrEmpty(pinChangeMessage))
+                {
+                    <div class="alert alert-info">@pinChangeMessage</div>
+                }
+
+                @if (!string.IsNullOrEmpty(pinChangeError))
+                {
+                    <div class="alert alert-danger">@pinChangeError</div>
+                }
+
+                <div class="button-group">
+                    <button class="btn btn-warning" @onclick="HandleChangePin">
+                        <span class="bi bi-pencil me-2"></span>
+                        <span>Change PIN</span>
+                    </button>
+                    <button class="btn btn-danger" @onclick="HandleRemovePin">
+                        <span class="bi bi-trash me-2"></span>
+                        <span>Remove PIN</span>
+                    </button>
+                </div>
+            </div>
+        }
+    </section>
+</div>
+
+@code {
+    private string newPin = string.Empty;
+    private string confirmPin = string.Empty;
+    private string currentPin = string.Empty;
+    private string newPinChange = string.Empty;
+
+    private string pinMessage = string.Empty;
+    private string pinError = string.Empty;
+    private string pinChangeMessage = string.Empty;
+    private string pinChangeError = string.Empty;
+
+    private string exportMessage = string.Empty;
+    private string exportError = string.Empty;
+    private bool isExporting = false;
+
+    private DateTime exportFromDate = DateTime.Today.AddMonths(-1);
+    private DateTime exportToDate = DateTime.Today;
+
+    protected override void OnInitialized()
+    {
+        ThemeSvc.Load();
+    }
+
+    private void HandleThemeChange(ChangeEventArgs e)
+    {
+        var theme = e.Value?.ToString() ?? "light";
+        ThemeSvc.Set(theme);
+    }
+
+    private void HandleSetPin()
+    {
+        pinMessage = string.Empty;
+        pinError = string.Empty;
+
+        // Validation
+        if (string.IsNullOrWhiteSpace(newPin) || string.IsNullOrWhiteSpace(confirmPin))
+        {
+            pinError = "Both PIN fields are required.";
+            return;
+        }
+
+        if (newPin.Length < 4 || newPin.Length > 6)
+        {
+            pinError = "PIN must be 4-6 digits long.";
+            return;
+        }
+
+        if (!System.Text.RegularExpressions.Regex.IsMatch(newPin, @"^\d+$"))
+        {
+            pinError = "PIN must contain only digits.";
+            return;
+        }
+
+        if (newPin != confirmPin)
+        {
+            pinError = "PIN confirmation does not match.";
+            return;
+        }
+
+        try
+        {
+            PinSvc.SetPin(newPin);
+            pinMessage = "PIN has been set successfully!";
+            newPin = string.Empty;
+            confirmPin = string.Empty;
+        }
+        catch (Exception ex)
+        {
+            pinError = $"Error setting PIN: {ex.Message}";
+        }
+    }
+
+    private void HandleChangePin()
+    {
+        pinChangeMessage = string.Empty;
+        pinChangeError = string.Empty;
+
+        // Validation
+        if (string.IsNullOrWhiteSpace(currentPin))
+        {
+            pinChangeError = "Current PIN is required.";
+            return;
+        }
+
+        if (!PinSvc.ValidatePin(currentPin))
+        {
+            pinChangeError = "Current PIN is incorrect.";
+            PinSvc.Lock();
+            return;
+        }
+
+        // If new PIN is provided, validate and update
+        if (!string.IsNullOrWhiteSpace(newPinChange))
+        {
+            if (newPinChange.Length < 4 || newPinChange.Length > 6)
+            {
+                pinChangeError = "New PIN must be 4-6 digits long.";
+                return;
+            }
+
+            if (!System.Text.RegularExpressions.Regex.IsMatch(newPinChange, @"^\d+$"))
+            {
+                pinChangeError = "New PIN must contain only digits.";
+                return;
+            }
+
+            try
+            {
+                PinSvc.SetPin(newPinChange);
+                pinChangeMessage = "PIN has been changed successfully!";
+                currentPin = string.Empty;
+                newPinChange = string.Empty;
+            }
+            catch (Exception ex)
+            {
+                pinChangeError = $"Error changing PIN: {ex.Message}";
+            }
+        }
+        else
+        {
+            pinChangeMessage = "Current PIN verified successfully.";
+            currentPin = string.Empty;
+        }
+    }
+
+    private void HandleRemovePin()
+    {
+        pinChangeMessage = string.Empty;
+        pinChangeError = string.Empty;
+
+        if (string.IsNullOrWhiteSpace(currentPin))
+        {
+            pinChangeError = "Current PIN is required to remove PIN protection.";
+            return;
+        }
+
+        if (!PinSvc.ValidatePin(currentPin))
+        {
+            pinChangeError = "Current PIN is incorrect.";
+            PinSvc.Lock();
+            return;
+        }
+
+        try
+        {
+            PinSvc.ClearPin();
+            pinChangeMessage = "PIN protection has been removed.";
+            currentPin = string.Empty;
+        }
+        catch (Exception ex)
+        {
+            pinChangeError = $"Error removing PIN: {ex.Message}";
+        }
+    }
+
+    private async Task HandleExportPdf()
+    {
+        exportMessage = string.Empty;
+        exportError = string.Empty;
+
+        // Validation
+        if (exportFromDate > exportToDate)
+        {
+            exportError = "Start date cannot be after end date.";
+            return;
+        }
+
+        try
+        {
+            isExporting = true;
+            var filePath = await PdfSvc.ExportNotesRangeToPdfAsync(exportFromDate, exportToDate);
+            exportMessage = $"PDF exported successfully! File saved to: {Path.GetFileName(filePath)}";
+        }
+        catch (HttpRequestException)
+        {
+            exportError = "Unable to connect to PDF export service. Please try again later.";
+        }
+        catch (Exception ex)
+        {
+            exportError = $"Error exporting PDF: {ex.Message}";
+        }
+        finally
+        {
+            isExporting = false;
+        }
+    }
+}

@@ -18,7 +18,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("DayNote")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0+e64bcde6121a44b7ea4f68c575ec1058c3cedcdd")]
 [assembly: System.Reflection.AssemblyProductAttribute("DayNote")]
 [assembly: System.Reflection.AssemblyTitleAttribute("DayNote")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

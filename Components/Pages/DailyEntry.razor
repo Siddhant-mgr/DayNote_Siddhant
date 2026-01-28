@@ -1,0 +1,226 @@
+﻿@page "/daily/{dateString}"
+@inject DayNote.Services.DatabaseService Db
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+@using System.Globalization
+@using DayNote.Models
+@using Microsoft.AspNetCore.Components.Forms
+
+<h3>Daily Entry — @displayDateText</h3>
+
+@if (!string.IsNullOrEmpty(loadError))
+{
+    <div class="validation-message">@loadError</div>
+}
+else
+{
+    <EditForm OnValidSubmit="SaveAsync">
+        <div class="form-group" style="margin-top:.5rem">
+            <label>Title</label>
+            <InputText class="form-control" @bind-Value="note.Title" />
+        </div>
+
+        <div style="margin-top:.5rem">
+            <label>Content</label>
+            <MarkdownEditorNoJs @bind-Value="note.Content" Rows="12" />
+        </div>
+
+        <div style="margin-top:.75rem">
+            <strong>Mood</strong>
+            <div style="display:flex; gap:.5rem; margin-top:.5rem; flex-wrap:wrap">
+                @foreach (var m in moods)
+                {
+                    <label style="display:flex; align-items:center; gap:.35rem;">
+                        <InputRadioGroup @bind-Value="note.PrimaryMood">
+                            <InputRadio Value="@m" />
+                        </InputRadioGroup>
+                        <span class="mood-chip">@m</span>
+                    </label>
+                }
+            </div>
+
+            <div style="margin-top:.6rem">
+                <div><em>Secondary (up to 2)</em></div>
+                <div style="display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.4rem">
+                    @foreach (var m in moods)
+                    {
+                        var isChecked = selectedSecondary.Contains(m);
+                        <label style="display:flex; align-items:center; gap:.35rem;">
+                            <input type="checkbox" checked="@isChecked" @onclick="() => ToggleSecondary(m)" />
+                            <span style="padding:.2rem .45rem; border-radius:10px; background:#f5f5f5;">@m</span>
+                        </label>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div style="margin-top:.75rem">
+            <strong>Tags</strong>
+            <div style="display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.4rem">
+                @foreach (var t in selectedTags) { <span class="badge bg-light text-dark">@t</span> }
+            </div>
+            <div style="margin-top:.5rem; display:flex; gap:.5rem">
+                <input class="form-control" placeholder="Add tag" @bind="newTag" />
+                <button class="btn btn-sm btn-primary" type="button" @onclick="AddCustomTag">Add</button>
+            </div>
+        </div>
+
+        <div style="margin-top:.75rem; display:flex; gap:.5rem">
+            <button class="btn btn-primary" type="submit">Save</button>
+            <button class="btn btn-outline-danger" @onclick="DeleteAsync" type="button" disabled="@(exists == false)">Delete</button>
+            <button class="btn btn-link" @onclick="Cancel" type="button">Cancel</button>
+        </div>
+
+        @if (!string.IsNullOrEmpty(message))
+        {
+            <div class="validation-message" style="margin-top:.5rem">@message</div>
+        }
+    </EditForm>
+}
+
+@code {
+    [Parameter] public string dateString { get; set; } = string.Empty;
+
+    DateTime EntryDateUtc = DateTime.MinValue;
+    string displayDateText = string.Empty;
+    Note note = new();
+    bool exists = false;
+    string? message;
+    string? loadError;
+    readonly string[] moods = new[] { "Happy", "Sad", "Neutral", "Anxious", "Excited", "Tired", "Angry", "Calm", "Grateful" };
+    HashSet<string> selectedSecondary = new();
+    HashSet<string> selectedTags = new(StringComparer.OrdinalIgnoreCase);
+    string newTag = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(dateString))
+            {
+                loadError = "No date specified. Redirecting...";
+                await Task.Delay(700);
+                Nav.NavigateTo("/");
+                return;
+            }
+
+            if (!TryParseDateParameter(dateString, out EntryDateUtc))
+            {
+                loadError = $"Invalid date format: {dateString}. Expected yyyy-MM-dd. Redirecting to calendar...";
+                await Task.Delay(1000);
+                Nav.NavigateTo("/calendar");
+                return;
+            }
+
+            displayDateText = EntryDateUtc.ToLocalTime().ToString("D");
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            loadError = $"Failed to load entry: {ex.Message}";
+        }
+    }
+
+    static bool TryParseDateParameter(string s, out DateTime dateUtc)
+    {
+        dateUtc = DateTime.MinValue;
+        if (string.IsNullOrWhiteSpace(s)) return false;
+        
+        // try exact yyyy-MM-dd first
+        if (DateTime.TryParseExact(s, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out dateUtc))
+            return true;
+        
+        // fallback to general parse
+        if (DateTime.TryParse(s, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out dateUtc))
+            return true;
+        
+        return false;
+    }
+
+    async Task LoadAsync()
+    {
+        try
+        {
+            var existing = await Db.GetDailyEntryAsync(EntryDateUtc);
+            if (existing is not null)
+            {
+                note = existing;
+                exists = true;
+                if (!string.IsNullOrWhiteSpace(note.SecondaryMoods))
+                {
+                    foreach (var s in note.SecondaryMoods.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                        selectedSecondary.Add(s);
+                }
+                if (!string.IsNullOrWhiteSpace(note.Tags))
+                {
+                    foreach (var t in note.Tags.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                        selectedTags.Add(t);
+                }
+            }
+            else
+            {
+                note = new Note { Title = $"Entry {EntryDateUtc.ToLocalTime():yyyy-MM-dd}", Content = string.Empty, CreatedAt = EntryDateUtc };
+                exists = false;
+            }
+        }
+        catch (Exception ex)
+        {
+            loadError = $"Error loading entry: {ex.Message}";
+        }
+    }
+
+    async Task SaveAsync()
+    {
+        try
+        {
+            note.SecondaryMoods = string.Join(',', selectedSecondary);
+            note.Tags = string.Join(',', selectedTags);
+            await Db.SaveDailyEntryAsync(note, EntryDateUtc);
+            message = "Saved.";
+            await Task.Delay(600);
+            Nav.NavigateTo("/");
+        }
+        catch (Exception ex)
+        {
+            message = $"Save failed: {ex.Message}";
+        }
+    }
+
+    async Task DeleteAsync()
+    {
+        try
+        {
+            var ok = await JS.InvokeAsync<bool>("confirm", "Delete this entry?");
+            if (!ok) return;
+            await Db.DeleteDailyEntryAsync(EntryDateUtc);
+            Nav.NavigateTo("/");
+        }
+        catch (Exception ex)
+        {
+            message = $"Delete failed: {ex.Message}";
+        }
+    }
+
+    void ToggleSecondary(string mood)
+    {
+        if (selectedSecondary.Contains(mood)) selectedSecondary.Remove(mood);
+        else if (selectedSecondary.Count < 2) selectedSecondary.Add(mood);
+    }
+
+    void ToggleTag(string tag)
+    {
+        if (selectedTags.Contains(tag)) selectedTags.Remove(tag);
+        else selectedTags.Add(tag);
+    }
+
+    void AddCustomTag()
+    {
+        var t = (newTag ?? string.Empty).Trim();
+        if (string.IsNullOrWhiteSpace(t)) return;
+        if (t.Contains(',')) t = t.Replace(",", "-");
+        if (!selectedTags.Contains(t)) selectedTags.Add(t);
+        newTag = string.Empty;
+    }
+
+    void Cancel() => Nav.NavigateTo("/");
+}

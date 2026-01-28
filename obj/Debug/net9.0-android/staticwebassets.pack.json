@@ -17,6 +17,10 @@
       "PackagePath": "staticwebassets\\css\\bootstrap\\bootstrap.min.css.map"
     },
     {
+      "Id": "C:\\Users\\Acer\\Documents\\AD CW\\DayNote\\wwwroot\\css\\settings.css",
+      "PackagePath": "staticwebassets\\css\\settings.css"
+    },
+    {
       "Id": "C:\\Users\\Acer\\Documents\\AD CW\\DayNote\\wwwroot\\index.html",
       "PackagePath": "staticwebassets\\index.html"
     },

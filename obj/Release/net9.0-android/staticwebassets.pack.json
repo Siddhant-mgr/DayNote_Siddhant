@@ -1,0 +1,45 @@
+{
+  "Files": [
+    {
+      "Id": "C:\\Users\\Acer\\Documents\\AD CW\\DayNote\\obj\\Release\\net9.0-android\\scopedcss\\bundle\\DayNote.styles.css",
+      "PackagePath": "staticwebassets\\DayNote.styles.css"
+    },
+    {
+      "Id": "C:\\Users\\Acer\\Documents\\AD CW\\DayNote\\wwwroot\\css\\app.css",
+      "PackagePath": "staticwebassets\\css\\app.css"
+    },
+    {
+      "Id": "C:\\Users\\Acer\\Documents\\AD CW\\DayNote\\wwwroot\\css\\bootstrap\\bootstrap.min.css",
+      "PackagePath": "staticwebassets\\css\\bootstrap\\bootstrap.min.css"
+    },
+    {
+      "Id": "C:\\Users\\Acer\\Documents\\AD CW\\DayNote\\wwwroot\\css\\bootstrap\\bootstrap.min.css.map",
+      "PackagePath": "staticwebassets\\css\\bootstrap\\bootstrap.min.css.map"
+    },
+    {
+      "Id": "C:\\Users\\Acer\\Documents\\AD CW\\DayNote\\wwwroot\\index.html",
+      "PackagePath": "staticwebassets\\index.html"
+    },
+    {
+      "Id": "obj\\Release\\net9.0-android\\staticwebassets\\msbuild.DayNote.Microsoft.AspNetCore.StaticWebAssetEndpoints.props",
+      "PackagePath": "build\\Microsoft.AspNetCore.StaticWebAssetEndpoints.props"
+    },
+    {
+      "Id": "obj\\Release\\net9.0-android\\staticwebassets\\msbuild.DayNote.Microsoft.AspNetCore.StaticWebAssets.props",
+      "PackagePath": "build\\Microsoft.AspNetCore.StaticWebAssets.props"
+    },
+    {
+      "Id": "obj\\Release\\net9.0-android\\staticwebassets\\msbuild.build.DayNote.props",
+      "PackagePath": "build\\DayNote.props"
+    },
+    {
+      "Id": "obj\\Release\\net9.0-android\\staticwebassets\\msbuild.buildMultiTargeting.DayNote.props",
+      "PackagePath": "buildMultiTargeting\\DayNote.props"
+    },
+    {
+      "Id": "obj\\Release\\net9.0-android\\staticwebassets\\msbuild.buildTransitive.DayNote.props",
+      "PackagePath": "buildTransitive\\DayNote.props"
+    }
+  ],
+  "ElementsToRemove": []
+}

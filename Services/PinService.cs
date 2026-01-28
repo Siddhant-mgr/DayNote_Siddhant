@@ -1,16 +1,15 @@
-﻿using System;
+using System;
 using Microsoft.Maui.Storage;
 
 namespace DayNote.Services
 {
-    
+    // Simple PIN storage for milestone: Preferences only (plain text). Not production secure.
     public class PinService
     {
         const string Key = "daynote_pin_v1";
         public bool IsLocked { get; private set; } = true;
         public event Action? PinStateChanged;
 
-        
         public void Initialize()
         {
             IsLocked = HasPin();
@@ -24,7 +23,7 @@ namespace DayNote.Services
 
         public void SetPin(string pin)
         {
-            if (string.IsNullOrEmpty(pin)) throw new ArgumentException("PIN required", nameof(pin));
+            if (string.IsNullOrEmpty(pin)) throw new ArgumentException(nameof(pin));
             Preferences.Set(Key, pin);
             IsLocked = false;
             PinStateChanged?.Invoke();
@@ -51,8 +50,7 @@ namespace DayNote.Services
 
         public void ClearPin()
         {
-            if (Preferences.ContainsKey(Key))
-                Preferences.Remove(Key);
+            if (Preferences.ContainsKey(Key)) Preferences.Remove(Key);
             IsLocked = true;
             PinStateChanged?.Invoke();
         }

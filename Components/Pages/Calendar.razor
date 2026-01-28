@@ -1,0 +1,148 @@
+@page "/calendar"
+@inject DayNote.Services.DatabaseService Db
+@inject NavigationManager Nav
+@using System.Globalization
+@using DayNote.Models
+
+<div class="calendar-page">
+    <header class="calendar-header">
+        <div class="month-nav">
+            <button class="btn-icon" @onclick="PrevMonth" aria-label="Previous month">‹</button>
+            <div class="month-title">@viewDate.ToString("Y")</div>
+            <button class="btn-icon" @onclick="NextMonth" aria-label="Next month">›</button>
+        </div>
+
+        <div class="month-actions">
+            <button class="btn btn-sm" @onclick="Today">Today</button>
+            <button class="btn btn-sm btn-outline" @onclick="Refresh">Refresh</button>
+            <button class="btn btn-sm btn-primary" @onclick="CreateForToday">Write Today's Entry</button>
+        </div>
+    </header>
+
+    <div class="calendar-grid" role="grid" aria-label="Calendar">
+        <div class="weekday-row">
+            @foreach (var d in dayNames)
+            {
+                <div class="weekday">@d</div>
+            }
+        </div>
+
+        <div class="days-grid">
+            @foreach (var cell in calendarCells)
+            {
+                var hasNote = entries.TryGetValue(cell.Date, out var note) && note is not null;
+                var isThisMonth = cell.Date.Month == viewDate.Month;
+                var isToday = cell.Date == DateTime.Today;
+                <article class="calendar-day @(isThisMonth ? "" : "muted") @(isToday ? "today" : "")" role="gridcell">
+                    <div class="day-top">
+                        <div class="day-number">@cell.Date.Day</div>
+                        @if (hasNote)
+                        {
+                            <div class="mood-badge" title="@note!.PrimaryMood">@note!.PrimaryMood</div>
+                        }
+                    </div>
+
+                    <div class="day-body">
+                        @if (hasNote)
+                        {
+                            <div class="entry-title">@note!.Title</div>
+                            <div class="tags">
+                                @foreach (var t in note.Tags?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) ?? Array.Empty<string>())
+                                {
+                                    <span class="chip">@t</span>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="entry-empty">No entry</div>
+                        }
+                    </div>
+
+                    <div class="day-actions">
+                        <button class="btn-link small" @onclick="() => OpenDay(cell.Date)">Open</button>
+                        <button class="btn-link small" @onclick="() => QuickCreate(cell.Date)">Quick</button>
+                    </div>
+                </article>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    DateTime viewDate = DateTime.Today;
+    record Cell(DateTime Date);
+    List<Cell> calendarCells = new();
+    Dictionary<DateTime, Note?> entries = new();
+    readonly string[] dayNames = CultureInfo.CurrentCulture.DateTimeFormat.AbbreviatedDayNames;
+
+    protected override async Task OnInitializedAsync()
+    {
+        BuildCalendar();
+        await LoadEntriesAsync();
+    }
+
+    void BuildCalendar()
+    {
+        calendarCells.Clear();
+        var first = new DateTime(viewDate.Year, viewDate.Month, 1);
+        var start = first.AddDays(-(int)first.DayOfWeek);
+        for (int i = 0; i < 42; i++)
+        {
+            calendarCells.Add(new Cell(start.AddDays(i).Date));
+        }
+    }
+
+    async Task LoadEntriesAsync()
+    {
+        entries.Clear();
+        var tasks = calendarCells.Select(c => Db.GetDailyEntryAsync(c.Date)).ToArray();
+        var results = await Task.WhenAll(tasks);
+        for (int i = 0; i < calendarCells.Count; i++)
+            entries[calendarCells[i].Date] = results[i];
+        StateHasChanged();
+    }
+
+    void PrevMonth()
+    {
+        viewDate = viewDate.AddMonths(-1);
+        BuildCalendar();
+        _ = LoadEntriesAsync();
+    }
+
+    void NextMonth()
+    {
+        viewDate = viewDate.AddMonths(1);
+        BuildCalendar();
+        _ = LoadEntriesAsync();
+    }
+
+    void Today()
+    {
+        viewDate = DateTime.Today;
+        BuildCalendar();
+        _ = LoadEntriesAsync();
+    }
+
+    void Refresh() => _ = LoadEntriesAsync();
+
+    void OpenDay(DateTime date)
+    {
+        var url = $"/daily/{date:yyyy-MM-dd}";
+        Nav.NavigateTo(url);
+    }
+
+    async Task QuickCreate(DateTime date)
+    {
+        var existing = await Db.GetDailyEntryAsync(date);
+        if (existing is null)
+        {
+            var n = new Note { Title = $"Entry {date:yyyy-MM-dd}", Content = string.Empty };
+            await Db.SaveDailyEntryAsync(n, date);
+            await LoadEntriesAsync();
+        }
+        OpenDay(date);
+    }
+
+    void CreateForToday() => OpenDay(DateTime.Today);
+}

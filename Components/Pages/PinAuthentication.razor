@@ -1,0 +1,131 @@
+@page "/pin"
+@layout EmptyLayout
+@inject DayNote.Services.PinService PinSvc
+@inject NavigationManager Nav
+
+<div class="pin-auth-container">
+    <div class="pin-auth-card">
+        <h2>Enter PIN</h2>
+        
+        <div class="pin-input-group">
+            <input 
+                type="password" 
+                class="pin-input" 
+                placeholder="Enter your PIN" 
+                @bind="pinInput" 
+                @onkeyup="HandleKeyPress"
+                autofocus />
+        </div>
+
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <div class="pin-error">@errorMessage</div>
+        }
+
+        @if (showSetupMessage)
+        {
+            <div class="pin-info">
+                No PIN set. Create one below.
+            </div>
+            
+            <div class="pin-input-group">
+                <input 
+                    type="password" 
+                    class="pin-input" 
+                    placeholder="Create a new PIN" 
+                    @bind="newPin" />
+            </div>
+
+            <button class="pin-btn pin-btn-primary" @onclick="SetNewPin">Set PIN</button>
+        }
+        else
+        {
+            <button class="pin-btn pin-btn-primary" @onclick="VerifyPin">Unlock</button>
+        }
+
+        <div class="pin-footer">
+            <button class="pin-btn-link" @onclick="ToggleForgotPin">Forgot PIN?</button>
+        </div>
+
+        @if (showForgotPin)
+        {
+            <div class="pin-warning">
+                <strong>Reset PIN:</strong> Close and reopen the app, or contact your administrator.
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    string pinInput = string.Empty;
+    string newPin = string.Empty;
+    string? errorMessage;
+    bool showSetupMessage = false;
+    bool showForgotPin = false;
+
+    protected override void OnInitialized()
+    {
+        showSetupMessage = !PinSvc.HasPin();
+    }
+
+    void VerifyPin()
+    {
+        errorMessage = null;
+
+        if (string.IsNullOrEmpty(pinInput))
+        {
+            errorMessage = "Please enter your PIN.";
+            return;
+        }
+
+        if (PinSvc.ValidatePin(pinInput))
+        {
+            pinInput = string.Empty;
+            Nav.NavigateTo("/");
+        }
+        else
+        {
+            errorMessage = "Incorrect PIN. Try again.";
+            pinInput = string.Empty;
+        }
+    }
+
+    void SetNewPin()
+    {
+        errorMessage = null;
+
+        if (string.IsNullOrEmpty(newPin))
+        {
+            errorMessage = "Please enter a PIN.";
+            return;
+        }
+
+        if (newPin.Length < 4)
+        {
+            errorMessage = "PIN must be at least 4 digits.";
+            return;
+        }
+
+        PinSvc.SetPin(newPin);
+        newPin = string.Empty;
+        showSetupMessage = false;
+        errorMessage = null;
+        Nav.NavigateTo("/");
+    }
+
+    void ToggleForgotPin()
+    {
+        showForgotPin = !showForgotPin;
+    }
+
+    void HandleKeyPress(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            if (showSetupMessage)
+                SetNewPin();
+            else
+                VerifyPin();
+        }
+    }
+}

@@ -1,0 +1,166 @@
+@using Microsoft.AspNetCore.Components
+@using System.Text.RegularExpressions
+@using Markdig
+
+<div class="markdown-editor">
+    <div class="toolbar" style="margin-bottom:.5rem; display:flex; gap:.4rem; flex-wrap:wrap">
+        <button class="btn btn-sm btn-outline-secondary" @onclick="Bold">B</button>
+        <button class="btn btn-sm btn-outline-secondary" @onclick="Italic"><em>i</em></button>
+        <button class="btn btn-sm btn-outline-secondary" @onclick="H1">H1</button>
+        <button class="btn btn-sm btn-outline-secondary" @onclick="H2">H2</button>
+        <button class="btn btn-sm btn-outline-secondary" @onclick="ToggleUnorderedList">• List</button>
+        <button class="btn btn-sm btn-outline-secondary" @onclick="ToggleOrderedList">1. List</button>
+
+        <div style="display:flex; gap:.25rem; margin-left:.5rem; align-items:center">
+            @if (!showLinkInputs)
+            {
+                <button class="btn btn-sm btn-outline-secondary" @onclick="() => showLinkInputs = true">Link</button>
+            }
+            else
+            {
+                <input class="form-control form-control-sm" style="width:160px" placeholder="text" @bind="linkText" />
+                <input class="form-control form-control-sm" style="width:220px" placeholder="https://..." @bind="linkUrl" />
+                <button class="btn btn-sm btn-primary" @onclick="InsertLink">Insert</button>
+                <button class="btn btn-sm btn-link" @onclick="CancelLink">Cancel</button>
+            }
+        </div>
+
+        <div style="margin-left:auto; display:flex; gap:.4rem">
+            <button class="btn btn-sm btn-outline-primary" @onclick="TogglePreview">@((showPreview) ? "Hide Preview" : "Show Preview")</button>
+        </div>
+    </div>
+
+    <textarea class="form-control" rows="@Rows" @bind="Value"></textarea>
+
+    @if (showPreview)
+    {
+        <div class="markdown-preview" style="margin-top:.5rem; border-top:1px dashed var(--card-border); padding-top:.75rem">
+            @((MarkupString)RenderMarkdown(Value))
+        </div>
+    }
+</div>
+
+@code {
+    // initialize to avoid CS8618 warning
+    [Parameter] public string Value { get; set; } = string.Empty;
+
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+
+    [Parameter]
+    public int Rows { get; set; } = 10;
+
+    bool showPreview = false;
+    bool showLinkInputs = false;
+    string linkText = "";
+    string linkUrl = "";
+
+    // Toolbar actions (no selection support)
+    async Task Bold()
+    {
+        Value = ToggleWrap(Value, "**", "**");
+        await ValueChanged.InvokeAsync(Value);
+    }
+
+    async Task Italic()
+    {
+        Value = ToggleWrap(Value, "_", "_");
+        await ValueChanged.InvokeAsync(Value);
+    }
+
+    async Task H1()
+    {
+        Value = PrependToFirstLine(Value, "# ");
+        await ValueChanged.InvokeAsync(Value);
+    }
+
+    async Task H2()
+    {
+        Value = PrependToFirstLine(Value, "## ");
+        await ValueChanged.InvokeAsync(Value);
+    }
+
+    async Task ToggleUnorderedList()
+    {
+        var lines = SplitLines(Value);
+        bool allAreList = lines.All(l => l.TrimStart().StartsWith("- "));
+        if (allAreList)
+            lines = lines.Select(l => Regex.Replace(l, @"^\s*-\s+", "")).ToList();
+        else
+            lines = lines.Select(l => string.IsNullOrWhiteSpace(l) ? l : "- " + l).ToList();
+
+        Value = string.Join("\n", lines);
+        await ValueChanged.InvokeAsync(Value);
+    }
+
+    async Task ToggleOrderedList()
+    {
+        var lines = SplitLines(Value);
+        bool allAreOrdered = lines.All(l => Regex.IsMatch(l.TrimStart(), @"^\d+\.\s+"));
+        if (allAreOrdered)
+        {
+            lines = lines.Select(l => Regex.Replace(l, @"^\s*\d+\.\s+", "")).ToList();
+        }
+        else
+        {
+            int i = 1;
+            lines = lines.Select(l => string.IsNullOrWhiteSpace(l) ? l : $"{i++}. {l}").ToList();
+        }
+
+        Value = string.Join("\n", lines);
+        await ValueChanged.InvokeAsync(Value);
+    }
+
+    async Task InsertLink()
+    {
+        if (string.IsNullOrWhiteSpace(linkUrl)) return;
+        var text = string.IsNullOrWhiteSpace(linkText) ? linkUrl : linkText;
+        var md = $"[{text}]({linkUrl})";
+        // append to end (no selection support)
+        if (!string.IsNullOrEmpty(Value)) Value += "\n\n";
+        Value += md;
+        showLinkInputs = false;
+        linkText = linkUrl = "";
+        await ValueChanged.InvokeAsync(Value);
+    }
+
+    void CancelLink()
+    {
+        showLinkInputs = false;
+        linkText = linkUrl = "";
+    }
+
+    void TogglePreview()
+    {
+        showPreview = !showPreview;
+        StateHasChanged();
+    }
+
+    static string ToggleWrap(string content, string prefix, string suffix)
+    {
+        if (string.IsNullOrEmpty(content)) return prefix + suffix;
+        content = content.Trim();
+        if (content.StartsWith(prefix) && content.EndsWith(suffix))
+            return content.Substring(prefix.Length, content.Length - prefix.Length - suffix.Length);
+        return prefix + content + suffix;
+    }
+
+    static string PrependToFirstLine(string content, string prefix)
+    {
+        if (string.IsNullOrEmpty(content)) return prefix;
+        var lines = content.Split('\n');
+        if (!lines[0].StartsWith(prefix)) lines[0] = prefix + lines[0];
+        return string.Join("\n", lines);
+    }
+
+    static List<string> SplitLines(string s) => s?.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries).ToList() ?? new();
+
+    static string RenderMarkdown(string md)
+    {
+        if (string.IsNullOrEmpty(md)) return string.Empty;
+        var pipeline = new MarkdownPipelineBuilder().UseAdvancedExtensions().Build();
+        var html = Markdig.Markdown.ToHtml(md, pipeline);
+        // strip script tags (basic)
+        html = Regex.Replace(html, @"<\s*script[^>]*>.*?<\s*/\s*script\s*>", "", RegexOptions.Singleline | RegexOptions.IgnoreCase);
+        return html;
+    }
+}

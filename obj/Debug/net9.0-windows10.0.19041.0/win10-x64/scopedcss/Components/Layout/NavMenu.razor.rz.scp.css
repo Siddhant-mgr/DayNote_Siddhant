@@ -3,26 +3,28 @@
     cursor: pointer;
     width: 3.5rem;
     height: 2.5rem;
-    color: var(--text);
+    color: #333;
     position: absolute;
     top: 0.5rem;
     right: 1rem;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    background: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255, 255, 255, 0.55%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e") no-repeat center/1.75rem rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255, 255, 255, 0.8%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e") no-repeat center/1.75rem rgba(255, 255, 255, 0.15);
 }
 
-    .navbar-toggler:checked[b-sww5oseaii] {
-        background-color: rgba(255, 255, 255, 0.5);
-    }
+.navbar-toggler:checked[b-sww5oseaii] {
+    background-color: rgba(255, 255, 255, 0.25);
+}
 
 .top-row[b-sww5oseaii] {
     height: 3.5rem;
-    background-color: var(--topbar); /* was rgba(0,0,0,0.4) */
+    background: linear-gradient(90deg, #ff8c42 0%, #ff7a1a 100%);
+    box-shadow: 0 2px 8px rgba(255, 140, 66, 0.2);
 }
 
 .navbar-brand[b-sww5oseaii] {
     font-size: 1.1rem;
-    color: var(--text);
+    color: white;
+    font-weight: 600;
 }
 
 .bi[b-sww5oseaii] {
@@ -35,39 +37,39 @@
     background-size: cover;
 }
 
-/* keep the icons white if you like; or use var(--text) by changing SVG fill */
-
 .nav-item[b-sww5oseaii] {
     font-size: 0.9rem;
     padding-bottom: 0.5rem;
 }
 
-    .nav-item:first-of-type[b-sww5oseaii] {
-        padding-top: 1rem;
-    }
+.nav-item:first-of-type[b-sww5oseaii] {
+    padding-top: 1rem;
+}
 
-    .nav-item:last-of-type[b-sww5oseaii] {
-        padding-bottom: 1rem;
-    }
+.nav-item:last-of-type[b-sww5oseaii] {
+    padding-bottom: 1rem;
+}
 
-    .nav-item[b-sww5oseaii]  a {
-        color: var(--text); /* was #d7d7d7 */
-        border-radius: 4px;
-        height: 3rem;
-        display: flex;
-        align-items: center;
-        line-height: 3rem;
-    }
+.nav-item[b-sww5oseaii]  a {
+    color: #333;
+    border-radius: 4px;
+    height: 3rem;
+    display: flex;
+    align-items: center;
+    line-height: 3rem;
+    transition: all 0.2s ease;
+}
 
-        .nav-item[b-sww5oseaii]  a.active {
-            background-color: var(--sidebar-bottom); /* themed */
-            color: var(--text);
-        }
+.nav-item[b-sww5oseaii]  a.active {
+    background-color: rgba(255, 255, 255, 0.3);
+    color: #333;
+    font-weight: 600;
+}
 
-        .nav-item[b-sww5oseaii]  a:hover {
-            background-color: rgba(255,255,255,0.1); /* optional: can keep */
-            color: var(--text);
-        }
+.nav-item[b-sww5oseaii]  a:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+    color: #333;
+}
 
 .nav-scrollable[b-sww5oseaii] {
     display: none;

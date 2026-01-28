@@ -1,0 +1,8 @@
+wwwroot\css\app.css
+wwwroot\css\bootstrap\bootstrap.min.css
+wwwroot\css\bootstrap\bootstrap.min.css.map
+wwwroot\index.html
+C:\Users\Acer\Documents\AD CW\DayNote\wwwroot\css\app.css
+C:\Users\Acer\Documents\AD CW\DayNote\wwwroot\css\bootstrap\bootstrap.min.css
+C:\Users\Acer\Documents\AD CW\DayNote\wwwroot\css\bootstrap\bootstrap.min.css.map
+C:\Users\Acer\Documents\AD CW\DayNote\wwwroot\index.html

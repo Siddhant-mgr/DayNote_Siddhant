@@ -1,0 +1,61 @@
+.calendar-page[b-h9aoe29myq] {
+    padding: 1rem;
+    max-width: 1100px;
+    margin: 0 auto;
+    color: var(--text);
+}
+
+.calendar-header[b-h9aoe29myq] {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+}
+
+.month-nav[b-h9aoe29myq] { display:flex; gap:.5rem; align-items:center; flex:1; }
+.month-title[b-h9aoe29myq] { font-size:1.25rem; font-weight:700; padding:.4rem .75rem; border-radius:8px; background: rgba(0,0,0,0.03); }
+
+.calendar-grid[b-h9aoe29myq] { width:100%; }
+.weekday-row[b-h9aoe29myq] {
+    display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-bottom:8px;
+}
+.weekday[b-h9aoe29myq] { text-align:center; font-weight:700; color:var(--muted); font-size:.85rem; }
+
+.days-grid[b-h9aoe29myq] {
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    gap:8px;
+}
+
+/* ensure cells are consistent height and content wraps gracefully */
+.calendar-day[b-h9aoe29myq] {
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 10px;
+    min-height: 120px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    overflow: hidden;
+    border: 1px solid rgba(0,0,0,0.03);
+}
+
+.day-top[b-h9aoe29myq] { display:flex; justify-content:space-between; align-items:flex-start; gap:.5rem; }
+.day-number[b-h9aoe29myq] { font-weight:700; font-size:1.05rem; flex:0 0 auto; }
+.day-body[b-h9aoe29myq] { flex:1 1 auto; margin-top:.35rem; overflow:hidden; }
+.entry-title[b-h9aoe29myq] { font-weight:600; font-size:.95rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.entry-empty[b-h9aoe29myq] { color:var(--muted); font-size:.9rem; }
+
+.tags[b-h9aoe29myq] { margin-top:6px; display:flex; gap:6px; flex-wrap:wrap; }
+.chip[b-h9aoe29myq] { background: rgba(0, 121, 107, 0.08); color:#00695c; padding:.18rem .45rem; border-radius:8px; font-size:.72rem; }
+
+.day-actions[b-h9aoe29myq] { display:flex; gap:.5rem; justify-content:flex-end; margin-top:.5rem; }
+
+.calendar-day.muted[b-h9aoe29myq] { opacity:0.55; }
+
+/* smaller screens: reduce min-height and font-size */
+@media (max-width: 760px) {
+    .calendar-day[b-h9aoe29myq] { min-height: 96px; padding:8px; }
+    .entry-title[b-h9aoe29myq] { font-size:.88rem; }
+}
