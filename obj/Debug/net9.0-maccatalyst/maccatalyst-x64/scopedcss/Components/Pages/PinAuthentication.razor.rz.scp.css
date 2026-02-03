@@ -1,0 +1,140 @@
+/* PIN Authentication Container - Orange Background */
+.pin-container[b-umq9x22xii] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #f97316 0%, #ea580c 50%, #c2410c 100%);
+    padding: 1rem;
+}
+
+/* PIN Authentication Card */
+.pin-card[b-umq9x22xii] {
+    background: white;
+    padding: 2.5rem 2rem;
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    width: 100%;
+    max-width: 320px;
+    text-align: center;
+}
+
+.pin-icon[b-umq9x22xii] {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+}
+
+.pin-title[b-umq9x22xii] {
+    color: #333;
+    margin: 0 0 0.5rem 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.pin-subtitle[b-umq9x22xii] {
+    color: #666;
+    font-size: 0.9rem;
+    margin: 0 0 1.5rem 0;
+}
+
+/* PIN Input Group */
+.pin-input-group[b-umq9x22xii] {
+    margin-bottom: 1rem;
+}
+
+.pin-input[b-umq9x22xii] {
+    width: 100%;
+    padding: 0.875rem 1rem;
+    font-size: 1.25rem;
+    text-align: center;
+    letter-spacing: 0.5rem;
+    border: 2px solid #e5e7eb;
+    border-radius: 8px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.pin-input:focus[b-umq9x22xii] {
+    border-color: #f97316;
+}
+
+.pin-input[b-umq9x22xii]::placeholder {
+    letter-spacing: normal;
+    font-size: 1rem;
+}
+
+/* Buttons */
+.pin-button[b-umq9x22xii] {
+    width: 100%;
+    padding: 0.875rem;
+    font-size: 1rem;
+    font-weight: 600;
+    color: white;
+    background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.pin-button:hover[b-umq9x22xii] {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(249, 115, 22, 0.4);
+}
+
+.pin-button:active[b-umq9x22xii] {
+    transform: translateY(0);
+}
+
+.pin-skip[b-umq9x22xii] {
+    margin-top: 1rem;
+    padding: 0.5rem;
+    font-size: 0.875rem;
+    color: #666;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.pin-skip:hover[b-umq9x22xii] {
+    color: #333;
+}
+
+/* Error Message */
+.pin-error[b-umq9x22xii] {
+    background: #fef2f2;
+    color: #dc2626;
+    padding: 0.75rem;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    margin-bottom: 1rem;
+}
+
+/* Warning Message */
+.pin-warning[b-umq9x22xii] {
+    background: #fff3cd;
+    color: #856404;
+    padding: 0.75rem;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    margin-top: 1rem;
+    border-left: 4px solid #856404;
+}
+
+/* Responsive Design */
+@media (max-width: 480px) {
+    .pin-auth-card[b-umq9x22xii] {
+        padding: 2rem 1.5rem;
+    }
+
+    .pin-auth-card h2[b-umq9x22xii] {
+        font-size: 1.5rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .pin-input[b-umq9x22xii] {
+        padding: 0.65rem;
+        font-size: 0.95rem;
+    }
+}

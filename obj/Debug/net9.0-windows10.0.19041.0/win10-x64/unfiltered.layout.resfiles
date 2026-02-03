@@ -7,11 +7,11 @@ Components\Pages\pdf-microservice\package.json
 Components\Pages\PinAuthentication.razor.css
 Components\Pages\Settings.razor.css
 wwwroot\css\settings.css.gz
-wwwroot\DayNote.i3hh4bcnp7.bundle.scp.css.gz
+wwwroot\DayNote.enbv48799k.bundle.scp.css.gz
 wwwroot\DayNote.styles.css.gz
 wwwroot\css\bootstrap\bootstrap.min.css.map.gz
 wwwroot\css\settings.css.br
-wwwroot\DayNote.i3hh4bcnp7.bundle.scp.css.br
+wwwroot\DayNote.enbv48799k.bundle.scp.css.br
 wwwroot\DayNote.styles.css.br
 wwwroot\css\bootstrap\bootstrap.min.css.map.br
 wwwroot\css\app.css.br
@@ -78,7 +78,7 @@ splashSplashScreen.scale-150.png
 splashSplashScreen.scale-200.png
 splashSplashScreen.scale-400.png
 wwwroot\DayNote.styles.css
-wwwroot\DayNote.i3hh4bcnp7.bundle.scp.css
+wwwroot\DayNote.enbv48799k.bundle.scp.css
 AboutAssets.txt
 wwwroot\css\app.css
 wwwroot\css\bootstrap\bootstrap.min.css

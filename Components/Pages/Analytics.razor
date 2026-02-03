@@ -1,5 +1,4 @@
-﻿
-@page "/analytics"
+﻿@page "/analytics"
 @using DayNote.Services
 @using DayNote.Models
 @using System.Linq
@@ -8,7 +7,7 @@
 @inject NavigationManager Nav
 
 <div class="analytics-container">
-    <h1>Analytics</h1>
+    <h1>📊 Analytics</h1>
 
     <!-- Date Range Filter -->
     <div class="date-range-filter">
@@ -34,7 +33,7 @@
     {
         <!-- Streak Section -->
         <div class="analytics-section">
-            <h2>Streaks</h2>
+            <h2>🔥 Streaks</h2>
             <div class="streak-stats-grid">
                 <div class="stat-card">
                     <div class="stat-label">Current Streak</div>
@@ -57,7 +56,7 @@
 
         <!-- Mood Analysis Section -->
         <div class="analytics-section">
-            <h2>Mood Analysis</h2>
+            <h2>😊 Mood Analysis</h2>
             <div class="mood-grid">
                 <!-- Most Frequent Mood -->
                 <div class="mood-card">
@@ -75,7 +74,7 @@
                     }
                     else
                     {
-                        <p>No mood data available</p>
+                        <p class="no-data">No mood data available</p>
                     }
                 </div>
 
@@ -83,16 +82,23 @@
                 <div class="mood-card">
                     <h3>Mood Distribution</h3>
                     <div class="mood-distribution">
-                        @foreach (var mood in moodDistribution)
+                        @if (moodDistribution.Any())
                         {
-                            var percentage = (mood.Value * 100 / Math.Max(1, filteredNotes.Count));
-                            <div class="mood-bar-item">
-                                <div class="mood-bar-label">@mood.Key</div>
-                                <div class="mood-bar-container">
-                                    <div class="mood-bar" style="width: @(percentage)%; background-color: @GetMoodColor(mood.Key)"></div>
-                                    <div class="mood-bar-percentage">@(percentage.ToString("F0"))%</div>
+                            @foreach (var mood in moodDistribution)
+                            {
+                                var percentage = (mood.Value * 100 / Math.Max(1, filteredNotes.Count));
+                                <div class="mood-bar-item">
+                                    <div class="mood-bar-label">@GetMoodEmoji(mood.Key) @mood.Key</div>
+                                    <div class="mood-bar-container">
+                                        <div class="mood-bar" style="width: @(percentage)%; background-color: @GetMoodColor(mood.Key)"></div>
+                                        <div class="mood-bar-percentage">@(percentage.ToString("F0"))%</div>
+                                    </div>
                                 </div>
-                            </div>
+                            }
+                        }
+                        else
+                        {
+                            <p class="no-data">No mood data available</p>
                         }
                     </div>
                 </div>
@@ -101,7 +107,7 @@
 
         <!-- Word Count Trends Section -->
         <div class="analytics-section">
-            <h2>Writing Statistics</h2>
+            <h2>✍️ Writing Statistics</h2>
             <div class="stats-grid">
                 <div class="stat-card">
                     <div class="stat-label">Average Words per Entry</div>
@@ -124,7 +130,7 @@
 
         <!-- Tags Section -->
         <div class="analytics-section">
-            <h2>Tags Analysis</h2>
+            <h2>🏷️ Tags Analysis</h2>
             <div class="tags-grid">
                 <!-- Most Used Tags -->
                 <div class="tags-card">
@@ -136,7 +142,7 @@
                             {
                                 var percentage = (tag.Value * 100 / Math.Max(1, filteredNotes.Count));
                                 <div class="tag-item">
-                                    <div class="tag-name">@tag.Key</div>
+                                    <div class="tag-name">#@tag.Key</div>
                                     <div class="tag-bar-container">
                                         <div class="tag-bar" style="width: @(percentage)%"></div>
                                         <div class="tag-count">@tag.Value</div>
@@ -146,7 +152,7 @@
                         }
                         else
                         {
-                            <p>No tags found</p>
+                            <p class="no-data">No tags found</p>
                         }
                     </div>
                 </div>
@@ -161,37 +167,17 @@
                             {
                                 var percentage = (tag.Value * 100 / Math.Max(1, filteredNotes.Count));
                                 <div class="breakdown-item">
-                                    <div class="breakdown-label">@tag.Key</div>
+                                    <div class="breakdown-label">#@tag.Key</div>
                                     <div class="breakdown-percentage">@(percentage.ToString("F1"))%</div>
                                 </div>
                             }
                         }
                         else
                         {
-                            <p>No tag data available</p>
+                            <p class="no-data">No tag data available</p>
                         }
                     </div>
                 </div>
-            </div>
-        </div>
-
-        <!-- Entry Timeline -->
-        <div class="analytics-section">
-            <h2>Entry Timeline</h2>
-            <div class="timeline-container">
-                @if (dailyEntryCount.Any())
-                {
-                    @foreach (var day in dailyEntryCount.OrderBy(x => x.Key).Take(30))
-                    {
-                        <div class="timeline-day" title="@day.Key.ToShortDateString(): @day.Value entries">
-                            <div class="timeline-bar" style="height: @(Math.Min(100, (day.Value * 100 / maxEntriesInDay)))%"></div>
-                        </div>
-                    }
-                }
-                else
-                {
-                    <p>No entries in selected date range</p>
-                }
             </div>
         </div>
     }
@@ -218,10 +204,6 @@
     // Tags
     private Dictionary<string, int> topTags = new();
     private Dictionary<string, int> tagBreakdown = new();
-
-    // Timeline
-    private Dictionary<DateTime, int> dailyEntryCount = new();
-    private int maxEntriesInDay = 1;
 
     // Mood emojis
     private readonly Dictionary<string, string> moodEmojis = new()
@@ -261,31 +243,18 @@
         isLoading = true;
         try
         {
-            // Load all notes
             var allNotes = await Db.GetNotesAsync();
             
-            // Filter by date range
             filteredNotes = allNotes
                 .Where(n => n.CreatedAt.Date >= fromDate.Date && n.CreatedAt.Date <= toDate.Date)
                 .ToList();
 
-            // Load streak info
             streakInfo = await StreakService.GetStreakInfoAsync();
 
-            // Calculate missed days
             CalculateMissedDays();
-
-            // Calculate mood distribution
             CalculateMoodDistribution();
-
-            // Calculate word count statistics
             CalculateWordCountStats();
-
-            // Calculate tags
             CalculateTags();
-
-            // Calculate daily entry count
-            CalculateDailyEntryCount();
         }
         finally
         {
@@ -309,7 +278,8 @@
     private void CalculateMoodDistribution()
     {
         moodDistribution = filteredNotes
-            .GroupBy(n => n.PrimaryMood ?? "Unknown")
+            .Where(n => !string.IsNullOrEmpty(n.PrimaryMood))
+            .GroupBy(n => n.PrimaryMood!)
             .ToDictionary(g => g.Key, g => g.Count())
             .OrderByDescending(x => x.Value)
             .ToDictionary(x => x.Key, x => x.Value);
@@ -338,7 +308,7 @@
 
     private void CalculateTags()
     {
-        var allTags = new Dictionary<string, int>();
+        var allTags = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var note in filteredNotes)
         {
@@ -358,16 +328,7 @@
         tagBreakdown = topTags.Take(8).ToDictionary(x => x.Key, x => x.Value);
     }
 
-    private void CalculateDailyEntryCount()
-    {
-        dailyEntryCount = filteredNotes
-            .GroupBy(n => n.CreatedAt.Date)
-            .ToDictionary(g => g.Key, g => g.Count());
-
-        maxEntriesInDay = dailyEntryCount.Values.Max() > 0 ? dailyEntryCount.Values.Max() : 1;
-    }
-
-    private int CountWords(string content)
+    private int CountWords(string? content)
     {
         if (string.IsNullOrWhiteSpace(content))
             return 0;

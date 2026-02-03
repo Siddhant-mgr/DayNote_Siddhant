@@ -1,4 +1,6 @@
-﻿namespace DayNote.Services
+﻿using Microsoft.Maui.Storage;
+
+namespace DayNote.Services
 {
     public class ThemeService
     {
@@ -8,13 +10,30 @@
         // Event raised when theme changes so UI can re-render
         public event Action? ThemeChanged;
 
-        public void Load() => Current = Preferences.Get(Key, "light");
+        public void Load()
+        {
+            try
+            {
+                Current = Preferences.Get(Key, "light");
+            }
+            catch
+            {
+                Current = "light"; // Default if Preferences fails
+            }
+        }
 
         public void Set(string theme)
         {
-            Current = theme; // "light" or "dark"
-            Preferences.Set(Key, theme);
-            ThemeChanged?.Invoke();
+            try
+            {
+                Current = theme; // "light" or "dark"
+                Preferences.Set(Key, theme);
+                ThemeChanged?.Invoke();
+            }
+            catch
+            {
+                Current = theme;
+            }
         }
     }
 }

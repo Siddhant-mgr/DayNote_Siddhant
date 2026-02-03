@@ -1,22 +1,12 @@
-@page "/pin"
-@layout EmptyLayout
+﻿@page "/pin"
 @inject DayNote.Services.PinService PinSvc
 @inject NavigationManager Nav
 
-<div class="pin-auth-container">
-    <div class="pin-auth-card">
-        <h2>Enter PIN</h2>
+<div class="pin-container">
+    <div class="pin-card">
+        <div class="pin-icon">🔒</div>
+        <h2 class="pin-title">@(showSetupMessage ? "Set Up PIN" : "Enter PIN")</h2>
         
-        <div class="pin-input-group">
-            <input 
-                type="password" 
-                class="pin-input" 
-                placeholder="Enter your PIN" 
-                @bind="pinInput" 
-                @onkeyup="HandleKeyPress"
-                autofocus />
-        </div>
-
         @if (!string.IsNullOrEmpty(errorMessage))
         {
             <div class="pin-error">@errorMessage</div>
@@ -24,34 +14,46 @@
 
         @if (showSetupMessage)
         {
-            <div class="pin-info">
-                No PIN set. Create one below.
-            </div>
+            <p class="pin-subtitle">Create a 4+ digit PIN to secure your journal</p>
             
             <div class="pin-input-group">
                 <input 
                     type="password" 
                     class="pin-input" 
-                    placeholder="Create a new PIN" 
-                    @bind="newPin" />
+                    placeholder="Create PIN" 
+                    @bind="newPin" 
+                    @onkeyup="HandleKeyPress"
+                    maxlength="8" />
             </div>
 
-            <button class="pin-btn pin-btn-primary" @onclick="SetNewPin">Set PIN</button>
+            <div class="pin-input-group">
+                <input 
+                    type="password" 
+                    class="pin-input" 
+                    placeholder="Confirm PIN" 
+                    @bind="confirmPin" 
+                    @onkeyup="HandleKeyPress"
+                    maxlength="8" />
+            </div>
+
+            <button class="pin-button" @onclick="SetNewPin">Set PIN & Continue</button>
+            
+            <button class="pin-skip" @onclick="SkipPin">Skip for now</button>
         }
         else
         {
-            <button class="pin-btn pin-btn-primary" @onclick="VerifyPin">Unlock</button>
-        }
-
-        <div class="pin-footer">
-            <button class="pin-btn-link" @onclick="ToggleForgotPin">Forgot PIN?</button>
-        </div>
-
-        @if (showForgotPin)
-        {
-            <div class="pin-warning">
-                <strong>Reset PIN:</strong> Close and reopen the app, or contact your administrator.
+            <div class="pin-input-group">
+                <input 
+                    type="password" 
+                    class="pin-input" 
+                    placeholder="Enter PIN" 
+                    @bind="pinInput" 
+                    @onkeyup="HandleKeyPress"
+                    maxlength="8"
+                    autofocus />
             </div>
+
+            <button class="pin-button" @onclick="VerifyPin">Unlock</button>
         }
     </div>
 </div>
@@ -59,9 +61,9 @@
 @code {
     string pinInput = string.Empty;
     string newPin = string.Empty;
+    string confirmPin = string.Empty;
     string? errorMessage;
     bool showSetupMessage = false;
-    bool showForgotPin = false;
 
     protected override void OnInitialized()
     {
@@ -81,7 +83,7 @@
         if (PinSvc.ValidatePin(pinInput))
         {
             pinInput = string.Empty;
-            Nav.NavigateTo("/");
+            Nav.NavigateTo("/", forceLoad: false);
         }
         else
         {
@@ -106,16 +108,23 @@
             return;
         }
 
+        if (newPin != confirmPin)
+        {
+            errorMessage = "PINs do not match.";
+            return;
+        }
+
         PinSvc.SetPin(newPin);
         newPin = string.Empty;
+        confirmPin = string.Empty;
         showSetupMessage = false;
-        errorMessage = null;
-        Nav.NavigateTo("/");
+        Nav.NavigateTo("/", forceLoad: false);
     }
 
-    void ToggleForgotPin()
+    void SkipPin()
     {
-        showForgotPin = !showForgotPin;
+        PinSvc.Unlock();
+        Nav.NavigateTo("/", forceLoad: false);
     }
 
     void HandleKeyPress(KeyboardEventArgs e)

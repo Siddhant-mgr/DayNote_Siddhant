@@ -1,44 +1,80 @@
 ﻿@inject DayNote.Services.PinService PinSvc
-@inject NavigationManager Nav
+@implements IDisposable
 
-<Router AppAssembly="@typeof(MauiProgram).Assembly">
-    <Found Context="routeData">
-        @if (PinSvc.IsLocked && routeData.PageType.FullName != "DayNote.Components.Pages.PinAuthentication")
-        {
-            <!-- Show PIN page with empty layout when locked and not already on pin page -->
-            <RouteView RouteData="@routeData" DefaultLayout="@typeof(Layout.EmptyLayout)" />
-        }
-        else
-        {
-            <!-- Show requested page with MainLayout when unlocked or on pin page -->
-            <RouteView RouteData="@routeData" DefaultLayout="@typeof(Layout.MainLayout)" />
-        }
-        <FocusOnNavigate RouteData="@routeData" Selector="h1" />
-    </Found>
-    <NotFound>
-        <PageTitle>Not found</PageTitle>
-        <LayoutView Layout="@typeof(Layout.MainLayout)">
-            <p role="alert">Sorry, there's nothing at this address.</p>
-        </LayoutView>
-    </NotFound>
-</Router>
+<ErrorBoundary @ref="errorBoundary">
+    <ChildContent>
+        <Router AppAssembly="@typeof(MauiProgram).Assembly">
+            <Found Context="routeData">
+                @if (isLocked && !IsPinPage(routeData))
+                {
+                    <LayoutView Layout="@typeof(Layout.EmptyLayout)">
+                        <PinAuthentication />
+                    </LayoutView>
+                }
+                else
+                {
+                    <RouteView RouteData="@routeData" DefaultLayout="@typeof(Layout.MainLayout)" />
+                    <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+                }
+            </Found>
+            <NotFound>
+                <PageTitle>Not found</PageTitle>
+                <LayoutView Layout="@typeof(Layout.MainLayout)">
+                    <p role="alert">Sorry, there's nothing at this address.</p>
+                </LayoutView>
+            </NotFound>
+        </Router>
+    </ChildContent>
+    <ErrorContent Context="ex">
+        <div style="padding: 20px; background: #ffcccc; color: #cc0000; font-family: monospace;">
+            <h3>🔴 Error:</h3>
+            <p>@ex.Message</p>
+            <pre>@ex.StackTrace</pre>
+        </div>
+    </ErrorContent>
+</ErrorBoundary>
 
 @code {
-    protected override void OnInitialized()
-    {
-        PinSvc.Initialize();
-        
-        if (PinSvc.IsLocked && !Nav.Uri.Contains("/pin"))
-        {
-            Nav.NavigateTo("/pin", true);
-        }
+    private ErrorBoundary? errorBoundary;
+    private bool isLocked = false;
 
-        // Subscribe to PIN state changes to force re-render
-        PinSvc.PinStateChanged += OnPinStateChanged;
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            try
+            {
+                PinSvc.Initialize();
+                isLocked = PinSvc.IsLocked;
+                PinSvc.PinStateChanged += OnPinStateChanged;
+                StateHasChanged();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"PIN init error: {ex.Message}");
+                isLocked = false;
+            }
+        }
+    }
+
+    protected override void OnParametersSet()
+    {
+        errorBoundary?.Recover();
     }
 
     private void OnPinStateChanged()
     {
+        isLocked = PinSvc.IsLocked;
         InvokeAsync(StateHasChanged);
+    }
+
+    private bool IsPinPage(RouteData routeData)
+    {
+        return routeData?.PageType?.Name == "PinAuthentication";
+    }
+
+    public void Dispose()
+    {
+        PinSvc.PinStateChanged -= OnPinStateChanged;
     }
 }

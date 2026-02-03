@@ -1,71 +1,114 @@
 /* PIN Authentication Container - Orange Background */
-.pin-auth-container {
+.pin-container {
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 100vh;
-    width: 100%;
-    background: linear-gradient(135deg, #ff8c42 0%, #ff7a1a 100%);
+    min-height: 100vh;
+    background: linear-gradient(135deg, #f97316 0%, #ea580c 50%, #c2410c 100%);
     padding: 1rem;
 }
 
 /* PIN Authentication Card */
-.pin-auth-card {
+.pin-card {
     background: white;
     padding: 2.5rem 2rem;
-    border-radius: 12px;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
     width: 100%;
-    max-width: 350px;
+    max-width: 320px;
     text-align: center;
 }
 
-.pin-auth-card h2 {
+.pin-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+}
+
+.pin-title {
     color: #333;
-    margin-bottom: 1.5rem;
-    font-size: 1.75rem;
+    margin: 0 0 0.5rem 0;
+    font-size: 1.5rem;
     font-weight: 600;
+}
+
+.pin-subtitle {
+    color: #666;
+    font-size: 0.9rem;
+    margin: 0 0 1.5rem 0;
 }
 
 /* PIN Input Group */
 .pin-input-group {
-    margin-bottom: 1.25rem;
+    margin-bottom: 1rem;
 }
 
 .pin-input {
     width: 100%;
-    padding: 0.75rem;
-    font-size: 1rem;
-    border: 2px solid #e0e0e0;
-    border-radius: 6px;
-    transition: all 0.2s ease;
-    box-sizing: border-box;
+    padding: 0.875rem 1rem;
+    font-size: 1.25rem;
+    text-align: center;
+    letter-spacing: 0.5rem;
+    border: 2px solid #e5e7eb;
+    border-radius: 8px;
+    outline: none;
+    transition: border-color 0.2s;
 }
 
 .pin-input:focus {
-    outline: none;
-    border-color: #ff8c42;
-    box-shadow: 0 0 0 3px rgba(255, 140, 66, 0.1);
+    border-color: #f97316;
 }
 
-/* Info Message */
-.pin-info {
-    background: #e7f3ff;
-    color: #0066cc;
-    padding: 0.75rem;
-    border-radius: 6px;
+.pin-input::placeholder {
+    letter-spacing: normal;
+    font-size: 1rem;
+}
+
+/* Buttons */
+.pin-button {
+    width: 100%;
+    padding: 0.875rem;
+    font-size: 1rem;
+    font-weight: 600;
+    color: white;
+    background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.pin-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(249, 115, 22, 0.4);
+}
+
+.pin-button:active {
+    transform: translateY(0);
+}
+
+.pin-skip {
+    margin-top: 1rem;
+    padding: 0.5rem;
     font-size: 0.875rem;
-    margin-bottom: 1.25rem;
-    border-left: 4px solid #0066cc;
+    color: #666;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.pin-skip:hover {
+    color: #333;
 }
 
 /* Error Message */
 .pin-error {
-    color: #dc3545;
+    background: #fef2f2;
+    color: #dc2626;
+    padding: 0.75rem;
+    border-radius: 6px;
     font-size: 0.875rem;
     margin-bottom: 1rem;
-    text-align: center;
-    font-weight: 500;
 }
 
 /* Warning Message */
@@ -77,57 +120,6 @@
     font-size: 0.875rem;
     margin-top: 1rem;
     border-left: 4px solid #856404;
-}
-
-/* Buttons */
-.pin-btn {
-    width: 100%;
-    padding: 0.75rem 1.5rem;
-    font-size: 1rem;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font-weight: 600;
-    transition: all 0.2s ease;
-    margin-bottom: 0.75rem;
-}
-
-.pin-btn-primary {
-    background: linear-gradient(135deg, #ff8c42 0%, #ff7a1a 100%);
-    color: white;
-    box-shadow: 0 4px 12px rgba(255, 140, 66, 0.3);
-}
-
-.pin-btn-primary:hover {
-    background: linear-gradient(135deg, #ff7a1a 0%, #ff6a00 100%);
-    box-shadow: 0 6px 16px rgba(255, 140, 66, 0.4);
-    transform: translateY(-2px);
-}
-
-.pin-btn-primary:active {
-    transform: translateY(0);
-}
-
-/* Footer */
-.pin-footer {
-    text-align: center;
-    margin-top: 1rem;
-}
-
-.pin-btn-link {
-    background: none;
-    border: none;
-    color: #ff8c42;
-    font-size: 0.875rem;
-    cursor: pointer;
-    text-decoration: underline;
-    padding: 0.5rem;
-    font-weight: 500;
-    transition: color 0.2s ease;
-}
-
-.pin-btn-link:hover {
-    color: #ff7a1a;
 }
 
 /* Responsive Design */

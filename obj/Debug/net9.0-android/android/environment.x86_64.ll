@@ -112,11 +112,11 @@ target triple = "x86_64-unknown-linux-android21"
 	i32 3, ; uint32_t package_naming_policy
 	i32 6, ; uint32_t environment_variable_count
 	i32 0, ; uint32_t system_property_count
-	i32 339, ; uint32_t number_of_assemblies_in_apk
+	i32 340, ; uint32_t number_of_assemblies_in_apk
 	i32 68, ; uint32_t bundled_assembly_name_width
-	i32 44, ; uint32_t number_of_dso_cache_entries
+	i32 52, ; uint32_t number_of_dso_cache_entries
 	i32 0, ; uint32_t number_of_aot_cache_entries
-	i32 11, ; uint32_t number_of_shared_libraries
+	i32 13, ; uint32_t number_of_shared_libraries
 	i32 u0x0200135e, ; uint32_t android_runtime_jnienv_class_token
 	i32 u0x0601395a, ; uint32_t jnienv_initialize_method_token
 	i32 u0x06013959, ; uint32_t jnienv_registerjninatives_method_token
@@ -127,7 +127,7 @@ target triple = "x86_64-unknown-linux-android21"
 }, align 16
 
 ; DSO cache entries
-@dso_cache = dso_local local_unnamed_addr global [44 x %struct.DSOCacheEntry] [
+@dso_cache = dso_local local_unnamed_addr global [52 x %struct.DSOCacheEntry] [
 	%struct.DSOCacheEntry {
 		i64 u0x01848c0093f0afd8, ; from name: libSystem.Security.Cryptography.Native.Android
 		i64 u0x4818e42ca66bbd75, ; uint64_t real_name_hash
@@ -178,270 +178,326 @@ target triple = "x86_64-unknown-linux-android21"
 		ptr null; void* handle
 	}, ; 6
 	%struct.DSOCacheEntry {
+		i64 u0x1f507c91763a418a, ; from name: QuestPdfSkia.so
+		i64 u0xb743fa9f1f6ee590, ; uint64_t real_name_hash
+		i1 false, ; bool ignore
+		ptr @.DSOCacheEntry.11_name, ; name: libQuestPdfSkia.so
+		ptr null; void* handle
+	}, ; 7
+	%struct.DSOCacheEntry {
 		i64 u0x21cc3326a27c28e1, ; from name: xamarin-debug-app-helper.so
 		i64 u0x641102ea13f025b2, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		ptr @.DSOCacheEntry.10_name, ; name: libxamarin-debug-app-helper.so
 		ptr null; void* handle
-	}, ; 7
+	}, ; 8
 	%struct.DSOCacheEntry {
 		i64 u0x28b5c8fca080abd5, ; from name: libSystem.Globalization.Native
 		i64 u0x74b568291c419777, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		ptr @.DSOCacheEntry.1_name, ; name: libSystem.Globalization.Native.so
 		ptr null; void* handle
-	}, ; 8
+	}, ; 9
 	%struct.DSOCacheEntry {
 		i64 u0x2b87bb6ac8822015, ; from name: libmonodroid
 		i64 u0x4434c7fd110c8d8b, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		ptr @.DSOCacheEntry.9_name, ; name: libmonodroid.so
 		ptr null; void* handle
-	}, ; 9
+	}, ; 10
 	%struct.DSOCacheEntry {
 		i64 u0x3807dd20062deb45, ; from name: monodroid
 		i64 u0x4434c7fd110c8d8b, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		ptr @.DSOCacheEntry.9_name, ; name: libmonodroid.so
 		ptr null; void* handle
-	}, ; 10
+	}, ; 11
 	%struct.DSOCacheEntry {
 		i64 u0x40f32024ffd1c0be, ; from name: System.IO.Compression.Native.so
 		i64 u0xc3cb80650fe5a0ab, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		ptr @.DSOCacheEntry.2_name, ; name: libSystem.IO.Compression.Native.so
 		ptr null; void* handle
-	}, ; 11
+	}, ; 12
+	%struct.DSOCacheEntry {
+		i64 u0x40f75f9ba6e67636, ; from name: libqpdf.so
+		i64 u0x40f75f9ba6e67636, ; uint64_t real_name_hash
+		i1 false, ; bool ignore
+		ptr @.DSOCacheEntry.12_name, ; name: libqpdf.so
+		ptr null; void* handle
+	}, ; 13
 	%struct.DSOCacheEntry {
 		i64 u0x4434c7fd110c8d8b, ; from name: libmonodroid.so
 		i64 u0x4434c7fd110c8d8b, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		ptr @.DSOCacheEntry.9_name, ; name: libmonodroid.so
 		ptr null; void* handle
-	}, ; 12
+	}, ; 14
 	%struct.DSOCacheEntry {
 		i64 u0x4818e42ca66bbd75, ; from name: libSystem.Security.Cryptography.Native.Android.so
 		i64 u0x4818e42ca66bbd75, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		ptr @.DSOCacheEntry.4_name, ; name: libSystem.Security.Cryptography.Native.Android.so
 		ptr null; void* handle
-	}, ; 13
+	}, ; 15
 	%struct.DSOCacheEntry {
 		i64 u0x486aa459231fc98b, ; from name: mono-component-hot_reload
 		i64 u0xb9c2fcad5704a3c9, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		ptr @.DSOCacheEntry.6_name, ; name: libmono-component-hot_reload.so
 		ptr null; void* handle
-	}, ; 14
+	}, ; 16
 	%struct.DSOCacheEntry {
 		i64 u0x49959b1b390dc809, ; from name: xamarin-debug-app-helper
 		i64 u0x641102ea13f025b2, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		ptr @.DSOCacheEntry.10_name, ; name: libxamarin-debug-app-helper.so
 		ptr null; void* handle
-	}, ; 15
+	}, ; 17
 	%struct.DSOCacheEntry {
 		i64 u0x4cd7bd0032e920e1, ; from name: libSystem.Native
 		i64 u0xa337ccc8aef94267, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		ptr @.DSOCacheEntry.3_name, ; name: libSystem.Native.so
 		ptr null; void* handle
-	}, ; 16
+	}, ; 18
 	%struct.DSOCacheEntry {
 		i64 u0x4ecd24baaf5a9280, ; from name: e_sqlite3
 		i64 u0x69f1737e78a3229a, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		ptr @.DSOCacheEntry.0_name, ; name: libe_sqlite3.so
 		ptr null; void* handle
-	}, ; 17
+	}, ; 19
+	%struct.DSOCacheEntry {
+		i64 u0x541c7120d00c2184, ; from name: qpdf.so
+		i64 u0x40f75f9ba6e67636, ; uint64_t real_name_hash
+		i1 false, ; bool ignore
+		ptr @.DSOCacheEntry.12_name, ; name: libqpdf.so
+		ptr null; void* handle
+	}, ; 20
+	%struct.DSOCacheEntry {
+		i64 u0x590cd8f5f7949b6c, ; from name: libQuestPdfSkia
+		i64 u0xb743fa9f1f6ee590, ; uint64_t real_name_hash
+		i1 false, ; bool ignore
+		ptr @.DSOCacheEntry.11_name, ; name: libQuestPdfSkia.so
+		ptr null; void* handle
+	}, ; 21
 	%struct.DSOCacheEntry {
 		i64 u0x61c4cca6c77a9014, ; from name: libmonosgen-2.0
 		i64 u0x1a1918dd01662b19, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		ptr @.DSOCacheEntry.8_name, ; name: libmonosgen-2.0.so
 		ptr null; void* handle
-	}, ; 18
+	}, ; 22
 	%struct.DSOCacheEntry {
 		i64 u0x641102ea13f025b2, ; from name: libxamarin-debug-app-helper.so
 		i64 u0x641102ea13f025b2, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		ptr @.DSOCacheEntry.10_name, ; name: libxamarin-debug-app-helper.so
 		ptr null; void* handle
-	}, ; 19
+	}, ; 23
 	%struct.DSOCacheEntry {
 		i64 u0x69f1737e78a3229a, ; from name: libe_sqlite3.so
 		i64 u0x69f1737e78a3229a, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		ptr @.DSOCacheEntry.0_name, ; name: libe_sqlite3.so
 		ptr null; void* handle
-	}, ; 20
+	}, ; 24
 	%struct.DSOCacheEntry {
 		i64 u0x6f9c86874c77b639, ; from name: libmono-component-debugger.so
 		i64 u0x6f9c86874c77b639, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		ptr @.DSOCacheEntry.5_name, ; name: libmono-component-debugger.so
 		ptr null; void* handle
-	}, ; 21
+	}, ; 25
+	%struct.DSOCacheEntry {
+		i64 u0x71831196867d8edb, ; from name: libqpdf
+		i64 u0x40f75f9ba6e67636, ; uint64_t real_name_hash
+		i1 false, ; bool ignore
+		ptr @.DSOCacheEntry.12_name, ; name: libqpdf.so
+		ptr null; void* handle
+	}, ; 26
 	%struct.DSOCacheEntry {
 		i64 u0x74b568291c419777, ; from name: libSystem.Globalization.Native.so
 		i64 u0x74b568291c419777, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		ptr @.DSOCacheEntry.1_name, ; name: libSystem.Globalization.Native.so
 		ptr null; void* handle
-	}, ; 22
+	}, ; 27
+	%struct.DSOCacheEntry {
+		i64 u0x7511efa7f0395387, ; from name: qpdf
+		i64 u0x40f75f9ba6e67636, ; uint64_t real_name_hash
+		i1 false, ; bool ignore
+		ptr @.DSOCacheEntry.12_name, ; name: libqpdf.so
+		ptr null; void* handle
+	}, ; 28
 	%struct.DSOCacheEntry {
 		i64 u0x81bc2b0b52670f30, ; from name: System.Security.Cryptography.Native.Android
 		i64 u0x4818e42ca66bbd75, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		ptr @.DSOCacheEntry.4_name, ; name: libSystem.Security.Cryptography.Native.Android.so
 		ptr null; void* handle
-	}, ; 23
+	}, ; 29
 	%struct.DSOCacheEntry {
 		i64 u0x9190f4cb761b1d3c, ; from name: libSystem.IO.Compression.Native
 		i64 u0xc3cb80650fe5a0ab, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		ptr @.DSOCacheEntry.2_name, ; name: libSystem.IO.Compression.Native.so
 		ptr null; void* handle
-	}, ; 24
+	}, ; 30
 	%struct.DSOCacheEntry {
 		i64 u0x936d971cc035eac2, ; from name: mono-component-marshal-ilgen
 		i64 u0x0582d422de762780, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		ptr @.DSOCacheEntry.7_name, ; name: libmono-component-marshal-ilgen.so
 		ptr null; void* handle
-	}, ; 25
+	}, ; 31
 	%struct.DSOCacheEntry {
 		i64 u0x9c62065cdbdf43a5, ; from name: monosgen-2.0
 		i64 u0x1a1918dd01662b19, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		ptr @.DSOCacheEntry.8_name, ; name: libmonosgen-2.0.so
 		ptr null; void* handle
-	}, ; 26
+	}, ; 32
 	%struct.DSOCacheEntry {
 		i64 u0x9ff54ae8a9311b68, ; from name: System.Native
 		i64 u0xa337ccc8aef94267, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		ptr @.DSOCacheEntry.3_name, ; name: libSystem.Native.so
 		ptr null; void* handle
-	}, ; 27
+	}, ; 33
 	%struct.DSOCacheEntry {
 		i64 u0xa337ccc8aef94267, ; from name: libSystem.Native.so
 		i64 u0xa337ccc8aef94267, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		ptr @.DSOCacheEntry.3_name, ; name: libSystem.Native.so
 		ptr null; void* handle
-	}, ; 28
+	}, ; 34
 	%struct.DSOCacheEntry {
 		i64 u0xa76ab5a3894f5a01, ; from name: System.Globalization.Native
 		i64 u0x74b568291c419777, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		ptr @.DSOCacheEntry.1_name, ; name: libSystem.Globalization.Native.so
 		ptr null; void* handle
-	}, ; 29
+	}, ; 35
+	%struct.DSOCacheEntry {
+		i64 u0xaaf48cfca219dacf, ; from name: QuestPdfSkia
+		i64 u0xb743fa9f1f6ee590, ; uint64_t real_name_hash
+		i1 false, ; bool ignore
+		ptr @.DSOCacheEntry.11_name, ; name: libQuestPdfSkia.so
+		ptr null; void* handle
+	}, ; 36
 	%struct.DSOCacheEntry {
 		i64 u0xab177aa6a32873ac, ; from name: monodroid.so
 		i64 u0x4434c7fd110c8d8b, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		ptr @.DSOCacheEntry.9_name, ; name: libmonodroid.so
 		ptr null; void* handle
-	}, ; 30
+	}, ; 37
 	%struct.DSOCacheEntry {
 		i64 u0xb5c2ff9910024930, ; from name: libmono-component-debugger
 		i64 u0x6f9c86874c77b639, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		ptr @.DSOCacheEntry.5_name, ; name: libmono-component-debugger.so
 		ptr null; void* handle
-	}, ; 31
+	}, ; 38
+	%struct.DSOCacheEntry {
+		i64 u0xb743fa9f1f6ee590, ; from name: libQuestPdfSkia.so
+		i64 u0xb743fa9f1f6ee590, ; uint64_t real_name_hash
+		i1 false, ; bool ignore
+		ptr @.DSOCacheEntry.11_name, ; name: libQuestPdfSkia.so
+		ptr null; void* handle
+	}, ; 39
 	%struct.DSOCacheEntry {
 		i64 u0xb9c2fcad5704a3c9, ; from name: libmono-component-hot_reload.so
 		i64 u0xb9c2fcad5704a3c9, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		ptr @.DSOCacheEntry.6_name, ; name: libmono-component-hot_reload.so
 		ptr null; void* handle
-	}, ; 32
+	}, ; 40
 	%struct.DSOCacheEntry {
 		i64 u0xb9c4d8821da5c5de, ; from name: mono-component-hot_reload.so
 		i64 u0xb9c2fcad5704a3c9, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		ptr @.DSOCacheEntry.6_name, ; name: libmono-component-hot_reload.so
 		ptr null; void* handle
-	}, ; 33
+	}, ; 41
 	%struct.DSOCacheEntry {
 		i64 u0xc20cd752ee7ce28d, ; from name: libxamarin-debug-app-helper
 		i64 u0x641102ea13f025b2, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		ptr @.DSOCacheEntry.10_name, ; name: libxamarin-debug-app-helper.so
 		ptr null; void* handle
-	}, ; 34
+	}, ; 42
 	%struct.DSOCacheEntry {
 		i64 u0xc3cb80650fe5a0ab, ; from name: libSystem.IO.Compression.Native.so
 		i64 u0xc3cb80650fe5a0ab, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		ptr @.DSOCacheEntry.2_name, ; name: libSystem.IO.Compression.Native.so
 		ptr null; void* handle
-	}, ; 35
+	}, ; 43
 	%struct.DSOCacheEntry {
 		i64 u0xc7bf0aae66d69fe4, ; from name: mono-component-debugger.so
 		i64 u0x6f9c86874c77b639, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		ptr @.DSOCacheEntry.5_name, ; name: libmono-component-debugger.so
 		ptr null; void* handle
-	}, ; 36
+	}, ; 44
 	%struct.DSOCacheEntry {
 		i64 u0xd334d108d628ab4f, ; from name: System.IO.Compression.Native
 		i64 u0xc3cb80650fe5a0ab, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		ptr @.DSOCacheEntry.2_name, ; name: libSystem.IO.Compression.Native.so
 		ptr null; void* handle
-	}, ; 37
+	}, ; 45
 	%struct.DSOCacheEntry {
 		i64 u0xd565cc57ed541a90, ; from name: monosgen-2.0.so
 		i64 u0x1a1918dd01662b19, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		ptr @.DSOCacheEntry.8_name, ; name: libmonosgen-2.0.so
 		ptr null; void* handle
-	}, ; 38
+	}, ; 46
 	%struct.DSOCacheEntry {
 		i64 u0xde69d0ab38ed00d3, ; from name: mono-component-debugger
 		i64 u0x6f9c86874c77b639, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		ptr @.DSOCacheEntry.5_name, ; name: libmono-component-debugger.so
 		ptr null; void* handle
-	}, ; 39
+	}, ; 47
 	%struct.DSOCacheEntry {
 		i64 u0xde6fb4b955d66724, ; from name: libmono-component-marshal-ilgen
 		i64 u0x0582d422de762780, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		ptr @.DSOCacheEntry.7_name, ; name: libmono-component-marshal-ilgen.so
 		ptr null; void* handle
-	}, ; 40
+	}, ; 48
 	%struct.DSOCacheEntry {
 		i64 u0xe02ec096c271894c, ; from name: libmono-component-hot_reload
 		i64 u0xb9c2fcad5704a3c9, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		ptr @.DSOCacheEntry.6_name, ; name: libmono-component-hot_reload.so
 		ptr null; void* handle
-	}, ; 41
+	}, ; 49
 	%struct.DSOCacheEntry {
 		i64 u0xe0d15587b4505ecd, ; from name: mono-component-marshal-ilgen.so
 		i64 u0x0582d422de762780, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		ptr @.DSOCacheEntry.7_name, ; name: libmono-component-marshal-ilgen.so
 		ptr null; void* handle
-	}, ; 42
+	}, ; 50
 	%struct.DSOCacheEntry {
 		i64 u0xecb906ed9649ed1c, ; from name: System.Native.so
 		i64 u0xa337ccc8aef94267, ; uint64_t real_name_hash
 		i1 false, ; bool ignore
 		ptr @.DSOCacheEntry.3_name, ; name: libSystem.Native.so
 		ptr null; void* handle
-	} ; 43
+	} ; 51
 ], align 16
 
 ; AOT DSO cache entries
 @aot_dso_cache = dso_local local_unnamed_addr global [0 x %struct.DSOCacheEntry] zeroinitializer, align 8
 
-@dso_apk_entries = dso_local local_unnamed_addr global [11 x %struct.DSOApkEntry] zeroinitializer, align 16
+@dso_apk_entries = dso_local local_unnamed_addr global [13 x %struct.DSOApkEntry] zeroinitializer, align 16
 
 @_XamarinAndroidBundledAssembly_file_name_0_0 = internal dso_local global [76 x i8] zeroinitializer, align 16
 @_XamarinAndroidBundledAssembly_name_0_0 = internal dso_local global [68 x i8] zeroinitializer, align 16
@@ -1121,9 +1177,11 @@ target triple = "x86_64-unknown-linux-android21"
 @_XamarinAndroidBundledAssembly_name_151_151 = internal dso_local global [68 x i8] zeroinitializer, align 16
 @_XamarinAndroidBundledAssembly_file_name_152_152 = internal dso_local global [76 x i8] zeroinitializer, align 16
 @_XamarinAndroidBundledAssembly_name_152_152 = internal dso_local global [68 x i8] zeroinitializer, align 16
+@_XamarinAndroidBundledAssembly_file_name_153_153 = internal dso_local global [76 x i8] zeroinitializer, align 16
+@_XamarinAndroidBundledAssembly_name_153_153 = internal dso_local global [68 x i8] zeroinitializer, align 16
 
 ; Bundled assembly name buffers, all 68 bytes long
-@bundled_assemblies = dso_local local_unnamed_addr global [339 x %struct.XamarinAndroidBundledAssembly] [
+@bundled_assemblies = dso_local local_unnamed_addr global [340 x %struct.XamarinAndroidBundledAssembly] [
 	%struct.XamarinAndroidBundledAssembly {
 		i32 -1, ; int32_t file_fd
 		ptr @_XamarinAndroidBundledAssembly_file_name_0_0, ; char* file_name
@@ -4174,7 +4232,16 @@ target triple = "x86_64-unknown-linux-android21"
 		ptr null, ; uint8_t* data
 		i32 68, ; uint32_t name_length
 		ptr @_XamarinAndroidBundledAssembly_name_152_152; char* name
-	} ; 338
+	}, ; 338
+	%struct.XamarinAndroidBundledAssembly {
+		i32 -1, ; int32_t file_fd
+		ptr @_XamarinAndroidBundledAssembly_file_name_153_153, ; char* file_name
+		i32 0, ; uint32_t data_offset
+		i32 0, ; uint32_t data_size
+		ptr null, ; uint8_t* data
+		i32 68, ; uint32_t name_length
+		ptr @_XamarinAndroidBundledAssembly_name_153_153; char* name
+	} ; 339
 ], align 16
 
 @assembly_store_bundled_assemblies = dso_local local_unnamed_addr global [0 x %struct.AssemblyStoreSingleAssemblyRuntimeData] zeroinitializer, align 8
@@ -4212,6 +4279,8 @@ target triple = "x86_64-unknown-linux-android21"
 @.DSOCacheEntry.8_name = private unnamed_addr constant [19 x i8] c"libmonosgen-2.0.so\00", align 16
 @.DSOCacheEntry.9_name = private unnamed_addr constant [16 x i8] c"libmonodroid.so\00", align 16
 @.DSOCacheEntry.10_name = private unnamed_addr constant [31 x i8] c"libxamarin-debug-app-helper.so\00", align 16
+@.DSOCacheEntry.11_name = private unnamed_addr constant [19 x i8] c"libQuestPdfSkia.so\00", align 16
+@.DSOCacheEntry.12_name = private unnamed_addr constant [11 x i8] c"libqpdf.so\00", align 1
 
 ; Metadata
 !llvm.module.flags = !{!0, !1}

@@ -1,36 +1,41 @@
+
 @using Microsoft.AspNetCore.Components
 @using System.Text.RegularExpressions
 @using Markdig
 
 <div class="markdown-editor">
     <div class="toolbar" style="margin-bottom:.5rem; display:flex; gap:.4rem; flex-wrap:wrap">
-        <button class="btn btn-sm btn-outline-secondary" @onclick="Bold">B</button>
-        <button class="btn btn-sm btn-outline-secondary" @onclick="Italic"><em>i</em></button>
-        <button class="btn btn-sm btn-outline-secondary" @onclick="H1">H1</button>
-        <button class="btn btn-sm btn-outline-secondary" @onclick="H2">H2</button>
-        <button class="btn btn-sm btn-outline-secondary" @onclick="ToggleUnorderedList">• List</button>
-        <button class="btn btn-sm btn-outline-secondary" @onclick="ToggleOrderedList">1. List</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="Bold">B</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="Italic"><em>i</em></button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="H1">H1</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="H2">H2</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="ToggleUnorderedList">• List</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="ToggleOrderedList">1. List</button>
 
         <div style="display:flex; gap:.25rem; margin-left:.5rem; align-items:center">
             @if (!showLinkInputs)
             {
-                <button class="btn btn-sm btn-outline-secondary" @onclick="() => showLinkInputs = true">Link</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => showLinkInputs = true">Link</button>
             }
             else
             {
                 <input class="form-control form-control-sm" style="width:160px" placeholder="text" @bind="linkText" />
                 <input class="form-control form-control-sm" style="width:220px" placeholder="https://..." @bind="linkUrl" />
-                <button class="btn btn-sm btn-primary" @onclick="InsertLink">Insert</button>
-                <button class="btn btn-sm btn-link" @onclick="CancelLink">Cancel</button>
+                <button type="button" class="btn btn-sm btn-primary" @onclick="InsertLink">Insert</button>
+                <button type="button" class="btn btn-sm btn-link" @onclick="CancelLink">Cancel</button>
             }
         </div>
 
         <div style="margin-left:auto; display:flex; gap:.4rem">
-            <button class="btn btn-sm btn-outline-primary" @onclick="TogglePreview">@((showPreview) ? "Hide Preview" : "Show Preview")</button>
+            <button type="button" class="btn btn-sm btn-outline-primary" @onclick="TogglePreview">@((showPreview) ? "Hide Preview" : "Show Preview")</button>
         </div>
     </div>
 
-    <textarea class="form-control" rows="@Rows" @bind="Value"></textarea>
+    <textarea class="form-control"
+              rows="@Rows"
+              value="@Value"
+              @oninput="OnInput"
+              placeholder="Write your note here..."></textarea>
 
     @if (showPreview)
     {
@@ -41,20 +46,21 @@
 </div>
 
 @code {
-    // initialize to avoid CS8618 warning
     [Parameter] public string Value { get; set; } = string.Empty;
-
     [Parameter] public EventCallback<string> ValueChanged { get; set; }
-
-    [Parameter]
-    public int Rows { get; set; } = 10;
+    [Parameter] public int Rows { get; set; } = 10;
 
     bool showPreview = false;
     bool showLinkInputs = false;
     string linkText = "";
     string linkUrl = "";
 
-    // Toolbar actions (no selection support)
+    private async Task OnInput(ChangeEventArgs e)
+    {
+        Value = e.Value?.ToString() ?? string.Empty;
+        await ValueChanged.InvokeAsync(Value);
+    }
+
     async Task Bold()
     {
         Value = ToggleWrap(Value, "**", "**");
@@ -115,7 +121,6 @@
         if (string.IsNullOrWhiteSpace(linkUrl)) return;
         var text = string.IsNullOrWhiteSpace(linkText) ? linkUrl : linkText;
         var md = $"[{text}]({linkUrl})";
-        // append to end (no selection support)
         if (!string.IsNullOrEmpty(Value)) Value += "\n\n";
         Value += md;
         showLinkInputs = false;
@@ -132,7 +137,6 @@
     void TogglePreview()
     {
         showPreview = !showPreview;
-        StateHasChanged();
     }
 
     static string ToggleWrap(string content, string prefix, string suffix)
@@ -159,7 +163,6 @@
         if (string.IsNullOrEmpty(md)) return string.Empty;
         var pipeline = new MarkdownPipelineBuilder().UseAdvancedExtensions().Build();
         var html = Markdig.Markdown.ToHtml(md, pipeline);
-        // strip script tags (basic)
         html = Regex.Replace(html, @"<\s*script[^>]*>.*?<\s*/\s*script\s*>", "", RegexOptions.Singleline | RegexOptions.IgnoreCase);
         return html;
     }

@@ -1,90 +1,324 @@
-﻿/* Light theme: white + orange accent */
+﻿/* ========================================
+   DayNote - Orange Accent Theme
+   ======================================== */
+
+:root {
+    /* Orange color palette */
+    --orange-50: #fff7ed;
+    --orange-100: #ffedd5;
+    --orange-200: #fed7aa;
+    --orange-300: #fdba74;
+    --orange-400: #fb923c;
+    --orange-500: #f97316;
+    --orange-600: #ea580c;
+    --orange-700: #c2410c;
+    --orange-800: #9a3412;
+    --orange-900: #7c2d12;
+    
+    /* Neutral palette */
+    --gray-50: #f9fafb;
+    --gray-100: #f3f4f6;
+    --gray-200: #e5e7eb;
+    --gray-300: #d1d5db;
+    --gray-400: #9ca3af;
+    --gray-500: #6b7280;
+    --gray-600: #4b5563;
+    --gray-700: #374151;
+    --gray-800: #1f2937;
+    --gray-900: #111827;
+}
+
+/* Light theme */
 [data-theme="light"] {
-    --bg: #ffffff; /* page background: pure white */
-    --surface: #ffffff; /* cards, panels */
-    --text: #111111; /* primary text: near-black for contrast */
-    --muted: #6b6b6b; /* secondary text */
-    --link: #d95a00; /* orange link */
-    --accent: #ff7a1a; /* primary accent (buttons, highlights) */
-    --accent-contrast: #ffffff; /* text on accent */
-    --btn-bg: var(--accent);
-    --btn-border: #cc5f00;
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --surface-hover: var(--gray-50);
+    --text: var(--gray-900);
+    --text-secondary: var(--gray-600);
+    --muted: var(--gray-500);
+    --link: var(--orange-600);
+    --accent: var(--orange-500);
+    --accent-hover: var(--orange-600);
+    --accent-light: var(--orange-100);
+    --accent-contrast: #ffffff;
+    --btn-bg: var(--orange-500);
+    --btn-hover: var(--orange-600);
+    --btn-border: var(--orange-600);
     --topbar: #ffffff;
-    --sidebar-top: #fff7f2; /* subtle warm gradient start */
-    --sidebar-bottom: #ffe9d6; /* subtle warm gradient end */
-    --statusbar-bg: #ffffff;
-    --card-border: #ececec;
-    --focus-ring: rgba(255,122,26,0.25);
-    --error-bg: #b32121;
-    --shadow: 0 1px 3px rgba(16,16,16,0.06);
+    --sidebar-bg: var(--gray-50);
+    --sidebar-border: var(--gray-200);
+    --card-border: var(--gray-200);
+    --card-bg: #ffffff;
+    --input-bg: #ffffff;
+    --input-border: var(--gray-300);
+    --input-focus: var(--orange-500);
+    --focus-ring: rgba(249, 115, 22, 0.25);
+    --success: #10b981;
+    --error: #ef4444;
+    --warning: var(--orange-500);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
+    --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
 
-/* Dark theme: deep charcoal + warm orange accent + skin tone text */
+/* Dark theme */
 [data-theme="dark"] {
-    --bg: #0b0b0d; /* near-black background */
-    --surface: #0f1113; /* slightly lighter for panels */
-    --text: #d4a574; /* skin tone text instead of pure white */
-    --muted: #a89060; /* muted skin tone */
-    --link: #e8c4a0; /* lighter skin tone for links */
-    --accent: #ff8c42; /* vivid orange accent for CTAs */
-    --accent-contrast: #d4a574; /* skin tone text on orange */
-    --btn-bg: var(--accent);
-    --btn-border: #e07a2e;
-    --topbar: #0d0f11;
-    --sidebar-top: #071018; /* deep cool start */
-    --sidebar-bottom: #2a0e00; /* warm dark end */
-    --statusbar-bg: #0d0f11;
-    --card-border: rgba(255,255,255,0.04);
-    --focus-ring: rgba(255,140,66,0.18);
-    --error-bg: #802020;
-    --shadow: 0 1px 4px rgba(0,0,0,0.6);
+    --bg: #0f0f0f;
+    --surface: #1a1a1a;
+    --surface-hover: #252525;
+    --text: #f5f5f5;
+    --text-secondary: #a3a3a3;
+    --muted: #737373;
+    --link: var(--orange-400);
+    --accent: var(--orange-500);
+    --accent-hover: var(--orange-400);
+    --accent-light: rgba(249, 115, 22, 0.15);
+    --accent-contrast: #ffffff;
+    --btn-bg: var(--orange-500);
+    --btn-hover: var(--orange-400);
+    --btn-border: var(--orange-600);
+    --topbar: #1a1a1a;
+    --sidebar-bg: #141414;
+    --sidebar-border: #2a2a2a;
+    --card-border: #2a2a2a;
+    --card-bg: #1a1a1a;
+    --input-bg: #1f1f1f;
+    --input-border: #333333;
+    --input-focus: var(--orange-500);
+    --focus-ring: rgba(249, 115, 22, 0.3);
+    --success: #10b981;
+    --error: #ef4444;
+    --warning: var(--orange-500);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.5);
 }
-/* <<< important closing brace */
 
-/*#if (SampleContent)*/
+/* ========================================
+   Base Styles
+   ======================================== */
+
 html, body {
-    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
     background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+}
+
+a {
+    color: var(--link);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* ========================================
+   Buttons
+   ======================================== */
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    border-radius: 0.5rem;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Primary Button - Orange */
+.btn-primary {
+    background-color: var(--btn-bg);
+    border-color: var(--btn-border);
+    color: var(--accent-contrast);
+}
+
+.btn-primary:hover:not(:disabled),
+.btn-primary:focus:not(:disabled) {
+    background-color: var(--btn-hover);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+}
+
+/* Secondary/Outline Button */
+.btn-outline-secondary {
+    background-color: transparent;
+    border-color: var(--card-border);
     color: var(--text);
 }
 
-a, .btn-link {
+.btn-outline-secondary:hover:not(:disabled) {
+    background-color: var(--surface-hover);
+    border-color: var(--muted);
+}
+
+/* Outline Primary */
+.btn-outline-primary {
+    background-color: transparent;
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.btn-outline-primary:hover:not(:disabled) {
+    background-color: var(--accent-light);
+}
+
+/* Danger Button */
+.btn-danger,
+.btn-outline-danger {
+    border-color: var(--error);
+    color: var(--error);
+    background: transparent;
+}
+
+.btn-outline-danger:hover:not(:disabled) {
+    background-color: var(--error);
+    color: white;
+}
+
+/* Link Button */
+.btn-link {
+    background: transparent;
+    border: none;
     color: var(--link);
+    padding: 0.5rem;
 }
 
-.btn-primary {
-    color: var(--accent-contrast);
-    background-color: var(--btn-bg);
-    border-color: var(--btn-border);
+.btn-link:hover {
+    text-decoration: underline;
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-    box-shadow: 0 0 0 0.1rem var(--accent-contrast), 0 0 0 0.25rem var(--focus-ring);
+/* Small Button */
+.btn-sm {
+    padding: 0.25rem 0.75rem;
+    font-size: 0.8125rem;
 }
 
-.content {
-    padding-top: 1.1rem;
-}
-/*#endif*/
+/* ========================================
+   Forms
+   ======================================== */
 
-h1:focus {
+.form-control {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.9375rem;
+    background-color: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 0.5rem;
+    color: var(--text);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form-control:focus {
     outline: none;
+    border-color: var(--input-focus);
+    box-shadow: 0 0 0 3px var(--focus-ring);
 }
+
+.form-control::placeholder {
+    color: var(--muted);
+}
+
+.form-select {
+    background-color: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 0.5rem;
+    color: var(--text);
+    padding: 0.5rem 0.75rem;
+}
+
+.form-select:focus {
+    outline: none;
+    border-color: var(--input-focus);
+    box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+/* ========================================
+   Cards
+   ======================================== */
+
+.card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 0.75rem;
+    box-shadow: var(--shadow-sm);
+}
+
+/* ========================================
+   Badges
+   ======================================== */
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    border-radius: 9999px;
+}
+
+.badge.bg-primary,
+.badge-primary {
+    background-color: var(--accent);
+    color: var(--accent-contrast);
+}
+
+.badge.bg-light {
+    background-color: var(--surface-hover);
+    color: var(--text);
+}
+
+/* ========================================
+   Utilities
+   ======================================== */
+
+.text-muted {
+    color: var(--muted) !important;
+}
+
+.text-primary {
+    color: var(--accent) !important;
+}
+
+.bg-primary {
+    background-color: var(--accent) !important;
+}
+
+/* ========================================
+   Validation
+   ======================================== */
 
 .valid.modified:not([type=checkbox]) {
-    outline: 1px solid #26b050;
+    outline: 1px solid var(--success);
 }
 
 .invalid {
-    outline: 1px solid #e50000;
+    outline: 1px solid var(--error);
 }
 
 .validation-message {
-    color: #e50000;
+    color: var(--error);
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
 }
 
+/* ========================================
+   Error UI
+   ======================================== */
+
 #blazor-error-ui {
-    background: lightyellow;
+    background: #fef3c7;
     bottom: 0;
     box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.2);
     display: none;
@@ -95,22 +329,27 @@ h1:focus {
     z-index: 1000;
 }
 
-    #blazor-error-ui .dismiss {
-        cursor: pointer;
-        position: absolute;
-        right: 0.75rem;
-        top: 0.5rem;
-    }
-
-.blazor-error-boundary {
-    background-color: var(--error-bg);
-    padding: 1rem 1rem 1rem 3.7rem;
-    color: white;
+#blazor-error-ui .dismiss {
+    cursor: pointer;
+    position: absolute;
+    right: 0.75rem;
+    top: 0.5rem;
 }
 
-    .blazor-error-boundary::after {
-        content: "An error has occurred.";
-    }
+.blazor-error-boundary {
+    background-color: var(--error);
+    padding: 1rem;
+    color: white;
+    border-radius: 0.5rem;
+}
+
+.blazor-error-boundary::after {
+    content: "An error has occurred.";
+}
+
+/* ========================================
+   Safe Area (iOS)
+   ======================================== */
 
 .status-bar-safe-area {
     display: none;
@@ -122,75 +361,20 @@ h1:focus {
         position: sticky;
         top: 0;
         height: env(safe-area-inset-top);
-        background-color: var(--statusbar-bg);
+        background-color: var(--topbar);
         width: 100%;
         z-index: 1;
     }
-
-    .flex-column, .navbar-brand {
-        padding-left: env(safe-area-inset-left);
-    }
 }
 
-/* Button visibility improvements (stronger contrast, hover/focus states) */
-.btn {
-    border-radius: .375rem;
-    transition: transform .08s ease, box-shadow .12s ease, filter .08s ease;
+/* ========================================
+   Content Area
+   ======================================== */
+
+.content {
+    padding: 1rem;
 }
 
-/* Primary CTA */
-.btn-primary {
-    color: var(--accent-contrast) !important;
-    background-color: var(--btn-bg) !important;
-    border: 1px solid var(--btn-border) !important;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.10);
-}
-
-/* stronger hover / focus for accessibility */
-.btn-primary:hover,
-.btn-primary:focus {
-    filter: brightness(0.96);
-    transform: translateY(-1px);
-    box-shadow: 0 8px 16px rgba(0,0,0,0.14);
-}
-
-/* Outline primary — ensure visible against both themes */
-.btn-outline-primary {
-    color: var(--btn-bg) !important;
-    background: transparent !important;
-    border: 1px solid var(--btn-bg) !important;
-}
-.btn-outline-primary:hover,
-.btn-outline-primary:focus {
-    background: color-mix(in srgb, var(--btn-bg) 16%, transparent);
-    color: var(--accent-contrast) !important;
-}
-
-/* Outline secondary: ensure contrast against dark surfaces */
-.btn-outline-secondary {
-    color: var(--text);
-    background: rgba(255,255,255,0.04);
-    border: 1px solid rgba(255,255,255,0.06);
-}
-.btn-outline-secondary:hover {
-    background: rgba(255,255,255,0.08);
-}
-
-/* Small buttons padding */
-.btn-sm {
-    padding: .25rem .5rem;
-}
-
-/* Link buttons clearer */
-.btn-link {
-    color: var(--link);
-    text-decoration: underline;
-}
-
-/* Improve contrast for badges and other small UI */
-.badge {
-    background: color-mix(in srgb, var(--accent) 8%, transparent);
-    color: var(--accent-contrast);
-    border-radius: .35rem;
-    padding: .15rem .4rem;
+h1:focus {
+    outline: none;
 }

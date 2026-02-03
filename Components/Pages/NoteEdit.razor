@@ -1,117 +1,583 @@
-@page "/note/{Id:int?}"
+﻿@page "/note/{Id:int?}"
 @inject DayNote.Services.DatabaseService Db
 @inject NavigationManager Nav
 @using DayNote.Models
 @using Microsoft.AspNetCore.Components.Forms
+@using Markdig
 
-<EditForm Model="note" OnValidSubmit="SaveAsync">
-    <div class="form-group" style="margin-top:.5rem">
-        <label>Title</label>
-        <InputText class="form-control" @bind-Value="note.Title" />
-    </div>
+@if (isReadOnly && Id.HasValue)
+{
+    <!-- CLEAN READ-ONLY VIEW -->
+    <div class="note-reader">
+        <div class="note-header">
+            <h1 class="note-title">@note.Title</h1>
+            <div class="note-meta">
+                <span>📅 @note.CreatedAt.ToLocalTime().ToString("dddd, MMMM d, yyyy 'at' h:mm tt")</span>
+                @if (!string.IsNullOrEmpty(note.PrimaryMood))
+                {
+                    <span class="mood-badge">@GetMoodEmoji(note.PrimaryMood) @note.PrimaryMood</span>
+                }
+            </div>
+        </div>
 
-    <div style="margin-top:.5rem">
-        <label>Content</label>
-        <MarkdownEditorNoJs @bind-Value="note.Content" Rows="12" />
-    </div>
+        <div class="note-content markdown-body">
+            @((MarkupString)RenderMarkdown(note.Content))
+        </div>
 
-    <section style="margin-top:.75rem; border:1px solid var(--card-border); padding: .75rem; border-radius:6px">
-        <strong>Mood</strong>
-
-        <div style="margin-top:.5rem">
-            <div><em>Primary (required)</em></div>
-
-            <!-- InputRadioGroup avoids duplicate value attributes -->
-            <InputRadioGroup @bind-Value="note.PrimaryMood">
-                <div style="display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.4rem">
-                    @foreach (var m in moods)
+        @if (selectedSecondary.Count > 0)
+        {
+            <div class="note-section">
+                <small class="section-label">Secondary Moods</small>
+                <div class="mood-list">
+                    @foreach (var m in selectedSecondary)
                     {
-                        <label style="display:flex; align-items:center; gap:.35rem;">
-                            <InputRadio Value="@m" />
-                            <span style="padding:.25rem .5rem; border-radius:12px; background:#eee;">@m</span>
-                        </label>
+                        <span class="mood-chip">@GetMoodEmoji(m) @m</span>
                     }
                 </div>
-            </InputRadioGroup>
-        </div>
-
-        <div style="margin-top:.6rem">
-            <div><em>Secondary (optional � up to 2)</em></div>
-            <div style="display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.4rem">
-                @foreach (var m in moods)
-                {
-                    var isChecked = selectedSecondary.Contains(m);
-                    <label style="display:flex; align-items:center; gap:.35rem;">
-                        <!-- use onclick to avoid Razor delegate return mismatch -->
-                        <input type="checkbox" checked="@isChecked" @onclick="() => ToggleSecondary(m)" />
-                        <span style="padding:.2rem .45rem; border-radius:10px; background:#f5f5f5;">@m</span>
-                    </label>
-                }
             </div>
-            @if (!string.IsNullOrEmpty(secondaryMessage))
-            {
-                <div class="validation-message" style="margin-top:.4rem">@secondaryMessage</div>
-            }
-        </div>
-    </section>
+        }
 
-    <section style="margin-top:.75rem; border:1px solid var(--card-border); padding: .75rem; border-radius:6px">
-        <strong>Tags</strong>
-
-        <div style="margin-top:.5rem">
-            <div><em>Suggested tags</em></div>
-            <div style="display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.4rem">
-                @foreach (var t in suggestedTags)
-                {
-                    var isSel = selectedTags.Contains(t);
-                    <button type="button" class="btn btn-sm @(isSel ? "btn-primary" : "btn-outline-secondary")" @onclick="() => ToggleTag(t)">@t</button>
-                }
-            </div>
-
-            <div style="margin-top:.6rem; display:flex; gap:.5rem; align-items:center">
-                <input class="form-control" placeholder="Add custom tag" @bind="newTag" />
-                <button class="btn btn-sm btn-primary" type="button" @onclick="AddCustomTag">Add</button>
-            </div>
-
-            <div style="margin-top:.6rem">
-                <div><em>Selected tags</em></div>
-                <div style="display:flex; gap:.4rem; flex-wrap:wrap; margin-top:.4rem">
+        @if (selectedTags.Count > 0)
+        {
+            <div class="note-section">
+                <small class="section-label">Tags</small>
+                <div class="tag-list">
                     @foreach (var t in selectedTags)
                     {
-                        <span class="badge bg-light text-dark" style="padding:.35rem .5rem; border-radius:8px;">
-                            @t <button class="btn btn-sm btn-link" style="padding:0 0 0 .4rem" @onclick="() => RemoveTag(t)">�</button>
-                        </span>
+                        <span class="tag-chip">#@t</span>
                     }
                 </div>
             </div>
+        }
+
+        <div class="note-actions">
+            <button class="btn btn-primary" @onclick="EditNote">✏️ Edit</button>
+            <button class="btn btn-outline-secondary" @onclick="Cancel">← Back to Journal</button>
         </div>
-    </section>
-
-    <div style="margin-top:.8rem; display:flex; gap:.5rem">
-        <button class="btn btn-primary" type="submit">Save</button>
-        <button class="btn btn-link" @onclick="Cancel" type="button">Cancel</button>
     </div>
+}
+else
+{
+    <!-- EDIT/CREATE FORM -->
+    <div class="note-editor">
+        <h3 class="editor-title">@(Id.HasValue ? "Edit Note" : "New Note")</h3>
+        
+        <EditForm Model="note" OnValidSubmit="SaveAsync">
+            <div class="form-section">
+                <label class="form-label">Title</label>
+                <InputText class="form-control" @bind-Value="note.Title" placeholder="Enter note title..." />
+            </div>
 
-    @if (!string.IsNullOrEmpty(saveMessage))
-    {
-        <div class="validation-message" style="margin-top:.5rem">@saveMessage</div>
+            <div class="form-section">
+                <label class="form-label">Content</label>
+                <MarkdownEditorNoJs @bind-Value="note.Content" Rows="12" />
+            </div>
+
+            <section class="form-section mood-section">
+                <strong class="section-title">Mood</strong>
+
+                <div class="mood-group">
+                    <div class="mood-label"><em>Primary (required)</em></div>
+                    <InputRadioGroup @bind-Value="note.PrimaryMood">
+                        <div class="mood-options">
+                            @foreach (var m in moods)
+                            {
+                                <label class="mood-option">
+                                    <InputRadio Value="@m" />
+                                    <span class="mood-pill">@GetMoodEmoji(m) @m</span>
+                                </label>
+                            }
+                        </div>
+                    </InputRadioGroup>
+                </div>
+
+                <div class="mood-group">
+                    <div class="mood-label"><em>Secondary (optional – up to 2)</em></div>
+                    <div class="mood-options">
+                        @foreach (var m in moods)
+                        {
+                            var isChecked = selectedSecondary.Contains(m);
+                            <label class="mood-option">
+                                <input type="checkbox" checked="@isChecked" @onclick="() => ToggleSecondary(m)" />
+                                <span class="mood-pill secondary @(isChecked ? "selected" : "")">@GetMoodEmoji(m) @m</span>
+                            </label>
+                        }
+                    </div>
+                    @if (!string.IsNullOrEmpty(secondaryMessage))
+                    {
+                        <div class="validation-message">@secondaryMessage</div>
+                    }
+                </div>
+            </section>
+
+            <section class="form-section tags-section">
+                <strong class="section-title">Tags</strong>
+
+                <div class="tags-group">
+                    <div class="tags-label"><em>Suggested tags</em></div>
+                    <div class="suggested-tags">
+                        @foreach (var t in suggestedTags)
+                        {
+                            var isSel = selectedTags.Contains(t);
+                            <button type="button" class="tag-btn @(isSel ? "selected" : "")" @onclick="() => ToggleTag(t)">@t</button>
+                        }
+                    </div>
+
+                    <div class="custom-tag-input">
+                        <input class="form-control" placeholder="Add custom tag" @bind="newTag" />
+                        <button class="btn btn-sm btn-primary" type="button" @onclick="AddCustomTag">Add</button>
+                    </div>
+
+                    <div class="selected-tags-group">
+                        <div class="tags-label"><em>Selected tags</em></div>
+                        <div class="selected-tags">
+                            @foreach (var t in selectedTags)
+                            {
+                                <span class="selected-tag">
+                                    @t 
+                                    <button class="remove-tag-btn" type="button" @onclick="() => RemoveTag(t)">×</button>
+                                </span>
+                            }
+                            @if (selectedTags.Count == 0)
+                            {
+                                <span class="no-tags">No tags selected</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="form-actions">
+                <button class="btn btn-primary" type="submit">💾 Save</button>
+                <button class="btn btn-outline-secondary" @onclick="Cancel" type="button">Cancel</button>
+            </div>
+
+            @if (!string.IsNullOrEmpty(saveMessage))
+            {
+                <div class="validation-message">@saveMessage</div>
+            }
+        </EditForm>
+    </div>
+}
+
+<style>
+    /* ========================================
+       Note Editor - Edit Form
+       ======================================== */
+    .note-editor {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 1rem;
     }
-</EditForm>
+
+    .editor-title {
+        color: var(--text);
+        margin-bottom: 1rem;
+        font-size: 1.5rem;
+        font-weight: 600;
+    }
+
+    .form-section {
+        margin-top: 1rem;
+    }
+
+    .form-label {
+        display: block;
+        color: var(--text);
+        font-weight: 500;
+        margin-bottom: 0.5rem;
+    }
+
+    .section-title {
+        color: var(--text);
+        font-size: 1rem;
+    }
+
+    /* Mood Section */
+    .mood-section,
+    .tags-section {
+        border: 1px solid var(--card-border);
+        padding: 1rem;
+        border-radius: 8px;
+        background: var(--surface);
+    }
+
+    .mood-group,
+    .tags-group {
+        margin-top: 0.75rem;
+    }
+
+    .mood-label,
+    .tags-label {
+        color: var(--text-secondary);
+        margin-bottom: 0.5rem;
+        font-size: 0.875rem;
+    }
+
+    .mood-options {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        margin-top: 0.5rem;
+    }
+
+    .mood-option {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+        cursor: pointer;
+    }
+
+    .mood-option input[type="radio"],
+    .mood-option input[type="checkbox"] {
+        accent-color: var(--accent);
+    }
+
+    .mood-pill {
+        padding: 0.35rem 0.75rem;
+        border-radius: 20px;
+        background: var(--surface-hover);
+        color: var(--text);
+        font-size: 0.875rem;
+        border: 1px solid var(--card-border);
+        transition: all 0.2s ease;
+    }
+
+    .mood-pill.secondary.selected {
+        background: var(--accent-light);
+        border-color: var(--accent);
+        color: var(--accent);
+    }
+
+    /* Tags Section */
+    .suggested-tags {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        margin-top: 0.5rem;
+    }
+
+    .tag-btn {
+        padding: 0.35rem 0.75rem;
+        border-radius: 20px;
+        background: var(--surface-hover);
+        color: var(--text);
+        border: 1px solid var(--card-border);
+        cursor: pointer;
+        font-size: 0.875rem;
+        transition: all 0.2s ease;
+    }
+
+    .tag-btn:hover {
+        border-color: var(--accent);
+    }
+
+    .tag-btn.selected {
+        background: var(--accent);
+        color: white;
+        border-color: var(--accent);
+    }
+
+    .custom-tag-input {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+        margin-top: 1rem;
+    }
+
+    .selected-tags-group {
+        margin-top: 1rem;
+    }
+
+    .selected-tags {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        margin-top: 0.5rem;
+    }
+
+    .selected-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        padding: 0.35rem 0.5rem 0.35rem 0.75rem;
+        border-radius: 20px;
+        background: var(--surface-hover);
+        color: var(--text);
+        font-size: 0.875rem;
+        border: 1px solid var(--card-border);
+    }
+
+    .remove-tag-btn {
+        background: none;
+        border: none;
+        color: var(--muted);
+        cursor: pointer;
+        padding: 0 0.25rem;
+        font-size: 1rem;
+        line-height: 1;
+    }
+
+    .remove-tag-btn:hover {
+        color: var(--error);
+    }
+
+    .no-tags {
+        color: var(--muted);
+        font-style: italic;
+        font-size: 0.875rem;
+    }
+
+    /* Form Actions */
+    .form-actions {
+        margin-top: 1.5rem;
+        display: flex;
+        gap: 0.75rem;
+    }
+
+    /* ========================================
+       Note Reader - Read-Only View
+       ======================================== */
+    .note-reader {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 1rem;
+    }
+
+    .note-header {
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--card-border);
+    }
+
+    .note-title {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--text);
+        margin: 0 0 0.5rem 0;
+        line-height: 1.3;
+    }
+
+    .note-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        color: var(--muted);
+        font-size: 0.9rem;
+        align-items: center;
+    }
+
+    .mood-badge {
+        background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+        color: white;
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-weight: 500;
+    }
+
+    /* Markdown Content Styling */
+    .note-content.markdown-body {
+        font-size: 1.1rem;
+        line-height: 1.8;
+        color: var(--text);
+        margin-bottom: 1.5rem;
+        min-height: 100px;
+    }
+
+    .markdown-body h1 {
+        font-size: 1.75rem;
+        font-weight: 700;
+        margin: 1.5rem 0 1rem 0;
+        color: var(--text);
+        border-bottom: 2px solid var(--accent);
+        padding-bottom: 0.5rem;
+    }
+
+    .markdown-body h2 {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin: 1.25rem 0 0.75rem 0;
+        color: var(--text);
+    }
+
+    .markdown-body h3 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin: 1rem 0 0.5rem 0;
+        color: var(--text);
+    }
+
+    .markdown-body p {
+        margin: 0.75rem 0;
+        color: var(--text);
+    }
+
+    .markdown-body strong {
+        font-weight: 700;
+        color: var(--text);
+    }
+
+    .markdown-body em {
+        font-style: italic;
+        color: var(--text);
+    }
+
+    .markdown-body ul, .markdown-body ol {
+        margin: 0.75rem 0;
+        padding-left: 1.5rem;
+        color: var(--text);
+    }
+
+    .markdown-body li {
+        margin: 0.35rem 0;
+        color: var(--text);
+    }
+
+    .markdown-body blockquote {
+        border-left: 4px solid var(--accent);
+        margin: 1rem 0;
+        padding: 0.5rem 1rem;
+        background: var(--surface-hover);
+        color: var(--text-secondary);
+        font-style: italic;
+    }
+
+    .markdown-body code {
+        background: var(--surface-hover);
+        padding: 0.2rem 0.4rem;
+        border-radius: 4px;
+        font-family: 'Consolas', 'Monaco', monospace;
+        font-size: 0.9em;
+        color: var(--accent);
+    }
+
+    .markdown-body pre {
+        background: var(--surface-hover);
+        padding: 1rem;
+        border-radius: 8px;
+        overflow-x: auto;
+        margin: 1rem 0;
+        border: 1px solid var(--card-border);
+    }
+
+    .markdown-body pre code {
+        background: transparent;
+        padding: 0;
+        color: var(--text);
+    }
+
+    .markdown-body a {
+        color: var(--accent);
+        text-decoration: underline;
+    }
+
+    .markdown-body a:hover {
+        color: var(--accent-hover);
+    }
+
+    .markdown-body hr {
+        border: none;
+        border-top: 2px solid var(--card-border);
+        margin: 1.5rem 0;
+    }
+
+    .note-section {
+        margin-bottom: 1rem;
+        padding: 0.75rem;
+        background: var(--surface-hover);
+        border-radius: 8px;
+    }
+
+    .section-label {
+        display: block;
+        color: var(--muted);
+        margin-bottom: 0.5rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-weight: 600;
+        font-size: 0.75rem;
+    }
+
+    .mood-list, .tag-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .mood-chip {
+        background: var(--accent-light);
+        color: var(--accent);
+        padding: 0.3rem 0.75rem;
+        border-radius: 15px;
+        font-size: 0.9rem;
+    }
+
+    .tag-chip {
+        background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+        color: white;
+        padding: 0.3rem 0.75rem;
+        border-radius: 15px;
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+
+    .note-actions {
+        margin-top: 2rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--card-border);
+        display: flex;
+        gap: 0.75rem;
+    }
+
+    /* ========================================
+       Responsive
+       ======================================== */
+    @@media (max-width: 640px) {
+        .mood-options {
+            gap: 0.35rem;
+        }
+
+        .mood-pill {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.8rem;
+        }
+
+        .custom-tag-input {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+
+        .form-actions .btn {
+            width: 100%;
+        }
+    }
+</style>
 
 @code {
     [Parameter] public int? Id { get; set; }
+    [SupplyParameterFromQuery(Name = "Readonly")] public bool Readonly { get; set; } = false;
 
     Note note = new Note();
     string? saveMessage;
     string? secondaryMessage;
-    readonly string[] moods = new[] { "Happy", "Sad", "Neutral", "Anxious", "Excited", "Tired", "Angry", "Calm", "Grateful" };
-    HashSet<string> selectedSecondary = new();
-    List<string> suggestedTags = new();
+    bool isReadOnly = false;
+    readonly string[] moods = ["Happy", "Sad", "Neutral", "Anxious", "Excited", "Tired", "Angry", "Calm", "Grateful"];
+    HashSet<string> selectedSecondary = [];
+    List<string> suggestedTags = [];
     HashSet<string> selectedTags = new(StringComparer.OrdinalIgnoreCase);
     string newTag = string.Empty;
 
-    protected override async Task OnInitializedAsync()
+    protected override async Task OnParametersSetAsync()
     {
+        isReadOnly = Readonly;
+        selectedSecondary.Clear();
+        selectedTags.Clear();
+        note = new Note();
+
         if (Id.HasValue)
         {
             var existing = await Db.GetNoteAsync(Id.Value);
@@ -136,6 +602,40 @@
         suggestedTags = builtin.Union(existingTags).Where(t => !string.IsNullOrWhiteSpace(t)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
     }
 
+    string GetMoodEmoji(string mood) => mood switch
+    {
+        "Happy" => "😊",
+        "Sad" => "😢",
+        "Neutral" => "😐",
+        "Anxious" => "😰",
+        "Excited" => "🤩",
+        "Tired" => "😴",
+        "Angry" => "😠",
+        "Calm" => "😌",
+        "Grateful" => "🙏",
+        _ => "📝"
+    };
+
+    string RenderMarkdown(string? markdown)
+    {
+        if (string.IsNullOrEmpty(markdown))
+            return "<p><em>No content</em></p>";
+        
+        var pipeline = new MarkdownPipelineBuilder()
+            .UseAdvancedExtensions()
+            .Build();
+        
+        var html = Markdig.Markdown.ToHtml(markdown, pipeline);
+        
+        html = System.Text.RegularExpressions.Regex.Replace(
+            html, 
+            @"<\s*script[^>]*>.*?<\s*/\s*script\s*>", 
+            "", 
+            System.Text.RegularExpressions.RegexOptions.Singleline | System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        
+        return html;
+    }
+
     async Task SaveAsync()
     {
         if (string.IsNullOrWhiteSpace(note.PrimaryMood))
@@ -147,6 +647,7 @@
 
         note.SecondaryMoods = string.Join(',', selectedSecondary);
         note.Tags = string.Join(',', selectedTags);
+        note.ModifiedAt = DateTime.UtcNow;
 
         try
         {
@@ -155,11 +656,12 @@
         }
         catch (Exception ex)
         {
-            // Surface save failure to user for debugging/visibility
             saveMessage = $"Save failed: {ex.Message}";
             StateHasChanged();
         }
     }
+
+    void EditNote() => Nav.NavigateTo($"/note/{Id}");
 
     void ToggleSecondary(string mood)
     {
@@ -190,7 +692,7 @@
     {
         var t = (newTag ?? string.Empty).Trim();
         if (string.IsNullOrWhiteSpace(t)) return;
-        if (t.Contains(',')) t = t.Replace(",", "-"); // disallow commas in tags
+        if (t.Contains(',')) t = t.Replace(",", "-");
         if (!selectedTags.Contains(t)) selectedTags.Add(t);
         newTag = string.Empty;
     }

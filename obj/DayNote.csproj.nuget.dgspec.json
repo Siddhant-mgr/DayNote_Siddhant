@@ -93,6 +93,10 @@
               "version": "[9.0.12, )",
               "autoReferenced": true
             },
+            "QuestPDF": {
+              "target": "Package",
+              "version": "[2025.12.3, )"
+            },
             "sqlite-net-pcl": {
               "target": "Package",
               "version": "[1.9.172, )"
@@ -147,6 +151,10 @@
               "target": "Package",
               "version": "[9.0.12, )",
               "autoReferenced": true
+            },
+            "QuestPDF": {
+              "target": "Package",
+              "version": "[2025.12.3, )"
             },
             "sqlite-net-pcl": {
               "target": "Package",
@@ -203,6 +211,10 @@
               "version": "[9.0.12, )",
               "autoReferenced": true
             },
+            "QuestPDF": {
+              "target": "Package",
+              "version": "[2025.12.3, )"
+            },
             "sqlite-net-pcl": {
               "target": "Package",
               "version": "[1.9.172, )"
@@ -252,6 +264,10 @@
             "Microsoft.Maui.Controls": {
               "target": "Package",
               "version": "[9.0.120, )"
+            },
+            "QuestPDF": {
+              "target": "Package",
+              "version": "[2025.12.3, )"
             },
             "sqlite-net-pcl": {
               "target": "Package",

@@ -1,3 +1,4 @@
+﻿
 @page "/settings"
 @inject DayNote.Services.ThemeService ThemeSvc
 @inject DayNote.Services.PinService PinSvc
@@ -6,58 +7,77 @@
 @inject NavigationManager Nav
 
 <div class="settings-container">
-    <h1>Settings</h1>
+    <h1>⚙️ Settings</h1>
 
     <!-- Customization Section -->
     <section class="settings-section">
-        <h2>Customization</h2>
+        <h2>🎨 Customization</h2>
         <div class="settings-group">
-            <label for="theme-select">Theme:</label>
-            <select id="theme-select" class="form-select" value="@ThemeSvc.Current" @onchange="HandleThemeChange">
-                <option value="light">Light</option>
-                <option value="dark">Dark</option>
-            </select>
+            <label>Theme</label>
+            <div class="theme-selector">
+                <button type="button"
+                        class="theme-option @(ThemeSvc.Current == "light" ? "active" : "")"
+                        @onclick="SetLightTheme">
+                    ☀️ Light
+                </button>
+                <button type="button"
+                        class="theme-option @(ThemeSvc.Current == "dark" ? "active" : "")"
+                        @onclick="SetDarkTheme">
+                    🌙 Dark
+                </button>
+            </div>
         </div>
     </section>
 
-    <!-- Export PDF Section -->
+    <!-- Export Section -->
     <section class="settings-section">
-        <h2>Export</h2>
+        <h2>📄 Export Journal</h2>
         <div class="settings-group">
-            <label>Export Notes to PDF</label>
-            <p class="description">Download your notes within a selected date range as a PDF file.</p>
-            
-            <div class="date-range-inputs">
-                <div class="input-group">
-                    <label for="export-from">From:</label>
-                    <input type="date" id="export-from" class="form-control" @bind="@exportFromDate" />
+            <p class="description">Export your journal entries as a PDF file to your Downloads folder.</p>
+
+            <!-- Date Inputs -->
+            <div class="export-date-row">
+                <div class="export-date-field">
+                    <label>📅 From</label>
+                    <input type="date"
+                           class="form-control"
+                           @bind="exportFromDate"
+                           max="@DateTime.Today.ToString("yyyy-MM-dd")" />
                 </div>
-                <div class="input-group">
-                    <label for="export-to">To:</label>
-                    <input type="date" id="export-to" class="form-control" @bind="@exportToDate" />
+                <div class="export-date-field">
+                    <label>📅 To</label>
+                    <input type="date"
+                           class="form-control"
+                           @bind="exportToDate"
+                           max="@DateTime.Today.ToString("yyyy-MM-dd")" />
                 </div>
             </div>
 
             @if (!string.IsNullOrEmpty(exportMessage))
             {
-                <div class="alert alert-info">@exportMessage</div>
+                <div class="alert alert-success">
+                    <div>✅ @exportMessage</div>
+                    @if (!string.IsNullOrEmpty(exportFilePath))
+                    {
+                        <div class="export-path">📁 @exportFilePath</div>
+                    }
+                </div>
             }
 
             @if (!string.IsNullOrEmpty(exportError))
             {
-                <div class="alert alert-danger">@exportError</div>
+                <div class="alert alert-danger">❌ @exportError</div>
             }
 
-            <button class="btn btn-primary" @onclick="HandleExportPdf" disabled="@isExporting">
+            <button class="btn btn-primary btn-export" @onclick="HandleExport" disabled="@isExporting">
                 @if (isExporting)
                 {
-                    <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                    <span>Exporting...</span>
+                    <span class="spinner"></span>
+                    <span>Generating PDF...</span>
                 }
                 else
                 {
-                    <span class="bi bi-download me-2"></span>
-                    <span>Export to PDF</span>
+                    <span>📥 Export PDF to Downloads</span>
                 }
             </button>
         </div>
@@ -65,82 +85,95 @@
 
     <!-- PIN Protection Section -->
     <section class="settings-section">
-        <h2>Security - PIN Protection</h2>
-        
+        <h2>🔒 Security - PIN Protection</h2>
+
         @if (!PinSvc.HasPin())
         {
             <div class="settings-group">
                 <p class="description">Set a PIN to protect your DayNote from unauthorized access.</p>
-                
+
                 <div class="input-group">
-                    <label for="new-pin">Create PIN (4-6 digits):</label>
-                    <input type="password" id="new-pin" class="form-control" @bind="@newPin" 
-                           placeholder="Enter 4-6 digits" maxlength="6" />
+                    <label>Create PIN (4-6 digits)</label>
+                    <input type="password"
+                           class="form-control pin-input"
+                           @bind="newPin"
+                           placeholder="••••"
+                           maxlength="6"
+                           inputmode="numeric"
+                           pattern="[0-9]*" />
                 </div>
 
                 <div class="input-group">
-                    <label for="confirm-pin">Confirm PIN:</label>
-                    <input type="password" id="confirm-pin" class="form-control" @bind="@confirmPin" 
-                           placeholder="Confirm PIN" maxlength="6" />
+                    <label>Confirm PIN</label>
+                    <input type="password"
+                           class="form-control pin-input"
+                           @bind="confirmPin"
+                           placeholder="••••"
+                           maxlength="6"
+                           inputmode="numeric"
+                           pattern="[0-9]*" />
                 </div>
-
-                @if (!string.IsNullOrEmpty(pinMessage))
-                {
-                    <div class="alert alert-info">@pinMessage</div>
-                }
 
                 @if (!string.IsNullOrEmpty(pinError))
                 {
-                    <div class="alert alert-danger">@pinError</div>
+                    <div class="alert alert-danger">❌ @pinError</div>
+                }
+
+                @if (!string.IsNullOrEmpty(pinMessage))
+                {
+                    <div class="alert alert-success">✅ @pinMessage</div>
                 }
 
                 <button class="btn btn-success" @onclick="HandleSetPin">
-                    <span class="bi bi-shield-lock me-2"></span>
-                    <span>Set PIN</span>
+                    🔐 Set PIN
                 </button>
             </div>
         }
         else
         {
             <div class="settings-group">
-                <p class="description">PIN is currently enabled.</p>
-
                 <div class="pin-status">
-                    <span class="badge bg-success">
-                        <span class="bi bi-check-circle me-2"></span>PIN Enabled
-                    </span>
+                    <span class="status-badge enabled">🔒 PIN Enabled</span>
                 </div>
 
                 <div class="input-group">
-                    <label for="current-pin">Current PIN:</label>
-                    <input type="password" id="current-pin" class="form-control" @bind="@currentPin" 
-                           placeholder="Enter current PIN" maxlength="6" />
+                    <label>Current PIN</label>
+                    <input type="password"
+                           class="form-control pin-input"
+                           @bind="currentPin"
+                           placeholder="Enter current PIN"
+                           maxlength="6"
+                           inputmode="numeric"
+                           pattern="[0-9]*" />
                 </div>
 
                 <div class="input-group">
-                    <label for="new-pin-change">New PIN (leave blank to keep current):</label>
-                    <input type="password" id="new-pin-change" class="form-control" @bind="@newPinChange" 
-                           placeholder="Enter new PIN" maxlength="6" />
+                    <label>New PIN (optional)</label>
+                    <input type="password"
+                           class="form-control pin-input"
+                           @bind="newPinChange"
+                           placeholder="Leave blank to keep current"
+                           maxlength="6"
+                           inputmode="numeric"
+                           pattern="[0-9]*" />
                 </div>
-
-                @if (!string.IsNullOrEmpty(pinChangeMessage))
-                {
-                    <div class="alert alert-info">@pinChangeMessage</div>
-                }
 
                 @if (!string.IsNullOrEmpty(pinChangeError))
                 {
-                    <div class="alert alert-danger">@pinChangeError</div>
+                    <div class="alert alert-danger">❌ @pinChangeError</div>
+                }
+
+                @if (!string.IsNullOrEmpty(pinChangeMessage))
+                {
+                    <div class="alert alert-success">✅ @pinChangeMessage</div>
                 }
 
                 <div class="button-group">
                     <button class="btn btn-warning" @onclick="HandleChangePin">
-                        <span class="bi bi-pencil me-2"></span>
-                        <span>Change PIN</span>
+                        ✏️ Change PIN
                     </button>
                     <button class="btn btn-danger" @onclick="HandleRemovePin">
-                        <span class="bi bi-trash me-2"></span>
-                        <span>Remove PIN</span>
+                        🗑️ Remove PIN
                     </button>
                 </div>
             </div>
@@ -161,6 +194,7 @@
 
     private string exportMessage = string.Empty;
     private string exportError = string.Empty;
+    private string exportFilePath = string.Empty;
     private bool isExporting = false;
 
     private DateTime exportFromDate = DateTime.Today.AddMonths(-1);
@@ -171,10 +205,45 @@
         ThemeSvc.Load();
     }
 
-    private void HandleThemeChange(ChangeEventArgs e)
+    private void SetLightTheme() => ThemeSvc.Set("light");
+    private void SetDarkTheme() => ThemeSvc.Set("dark");
+
+    private async Task HandleExport()
     {
-        var theme = e.Value?.ToString() ?? "light";
-        ThemeSvc.Set(theme);
+        exportMessage = string.Empty;
+        exportError = string.Empty;
+        exportFilePath = string.Empty;
+
+        if (exportFromDate > exportToDate)
+        {
+            exportError = "Start date cannot be after end date.";
+            return;
+        }
+
+        try
+        {
+            isExporting = true;
+            StateHasChanged();
+
+            await Task.Delay(100);
+
+            var filePath = await PdfSvc.ExportNotesRangeToPdfAsync(exportFromDate, exportToDate);
+            exportFilePath = filePath;
+            exportMessage = "PDF exported successfully!";
+        }
+        catch (InvalidOperationException ex)
+        {
+            exportError = ex.Message;
+        }
+        catch (Exception ex)
+        {
+            exportError = $"Export failed: {ex.Message}";
+        }
+        finally
+        {
+            isExporting = false;
+            StateHasChanged();
+        }
     }
 
     private void HandleSetPin()
@@ -182,7 +251,6 @@
         pinMessage = string.Empty;
         pinError = string.Empty;
 
-        // Validation
         if (string.IsNullOrWhiteSpace(newPin) || string.IsNullOrWhiteSpace(confirmPin))
         {
             pinError = "Both PIN fields are required.";
@@ -225,7 +293,6 @@
         pinChangeMessage = string.Empty;
         pinChangeError = string.Empty;
 
-        // Validation
         if (string.IsNullOrWhiteSpace(currentPin))
         {
             pinChangeError = "Current PIN is required.";
@@ -239,7 +306,6 @@
             return;
         }
 
-        // If new PIN is provided, validate and update
         if (!string.IsNullOrWhiteSpace(newPinChange))
         {
             if (newPinChange.Length < 4 || newPinChange.Length > 6)
@@ -300,38 +366,6 @@
         catch (Exception ex)
         {
             pinChangeError = $"Error removing PIN: {ex.Message}";
-        }
-    }
-
-    private async Task HandleExportPdf()
-    {
-        exportMessage = string.Empty;
-        exportError = string.Empty;
-
-        // Validation
-        if (exportFromDate > exportToDate)
-        {
-            exportError = "Start date cannot be after end date.";
-            return;
-        }
-
-        try
-        {
-            isExporting = true;
-            var filePath = await PdfSvc.ExportNotesRangeToPdfAsync(exportFromDate, exportToDate);
-            exportMessage = $"PDF exported successfully! File saved to: {Path.GetFileName(filePath)}";
-        }
-        catch (HttpRequestException)
-        {
-            exportError = "Unable to connect to PDF export service. Please try again later.";
-        }
-        catch (Exception ex)
-        {
-            exportError = $"Error exporting PDF: {ex.Message}";
-        }
-        finally
-        {
-            isExporting = false;
         }
     }
 }

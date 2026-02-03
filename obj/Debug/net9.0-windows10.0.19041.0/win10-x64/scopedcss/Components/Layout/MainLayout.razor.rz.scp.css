@@ -3,44 +3,35 @@
     display: flex;
     flex-direction: column;
     background-color: var(--bg);
-    color: var(--text);
+    min-height: 100vh;
 }
 
 main[b-qgg8kjkzcg] {
     flex: 1;
+    background-color: var(--bg);
 }
 
 .sidebar[b-qgg8kjkzcg] {
-    background-image: linear-gradient( 180deg, var(--sidebar-top) 0%, var(--sidebar-bottom) 70% );
+    background-color: var(--sidebar-bg);
 }
 
 .top-row[b-qgg8kjkzcg] {
-    background: linear-gradient(90deg, #ff8c42 0%, #ff7a1a 100%);
-    border-bottom: 1px solid rgba(255, 140, 66, 0.3);
+    background: linear-gradient(135deg, var(--orange-600, #ea580c) 0%, var(--orange-500, #f97316) 100%);
+    border-bottom: none;
     justify-content: flex-end;
     height: 3.5rem;
     display: flex;
     align-items: center;
-    box-shadow: 0 2px 8px rgba(255, 140, 66, 0.2);
 }
 
-.top-row[b-qgg8kjkzcg]  a,
-.top-row[b-qgg8kjkzcg]  .btn-link {
-    white-space: nowrap;
-    margin-left: 1.5rem;
-    text-decoration: none;
+.top-row a[b-qgg8kjkzcg], .top-row .btn-link[b-qgg8kjkzcg] {
     color: white;
+    margin-left: 1.5rem;
 }
 
-.top-row[b-qgg8kjkzcg]  a:hover,
-.top-row[b-qgg8kjkzcg]  .btn-link:hover {
-    text-decoration: underline;
-    color: #fff;
-}
-
-.top-row[b-qgg8kjkzcg]  a:first-child {
-    overflow: hidden;
-    text-overflow: ellipsis;
+.top-row a:hover[b-qgg8kjkzcg] {
+    text-decoration: none;
+    opacity: 0.9;
 }
 
 @media (max-width: 640.98px) {
@@ -48,8 +39,7 @@ main[b-qgg8kjkzcg] {
         justify-content: space-between;
     }
 
-    .top-row[b-qgg8kjkzcg]  a,
-    .top-row[b-qgg8kjkzcg]  .btn-link {
+    .top-row a[b-qgg8kjkzcg], .top-row .btn-link[b-qgg8kjkzcg] {
         margin-left: 0;
     }
 }
@@ -60,10 +50,11 @@ main[b-qgg8kjkzcg] {
     }
 
     .sidebar[b-qgg8kjkzcg] {
-        width: 320px;
+        width: 250px;
         height: 100vh;
         position: sticky;
         top: 0;
+        border-right: 1px solid var(--sidebar-border, var(--card-border));
     }
 
     .top-row[b-qgg8kjkzcg] {
@@ -72,15 +63,13 @@ main[b-qgg8kjkzcg] {
         z-index: 1;
     }
 
-    .top-row.auth[b-qgg8kjkzcg]  a:first-child {
+    .top-row.auth a:first-child[b-qgg8kjkzcg] {
         flex: 1;
         text-align: right;
         width: 0;
     }
 
-    .top-row[b-qgg8kjkzcg],
-    article[b-qgg8kjkzcg] {
-        padding-left: 2rem !important;
-        padding-right: 1.5rem !important;
+    main[b-qgg8kjkzcg] {
+        padding: 1.5rem;
     }
 }

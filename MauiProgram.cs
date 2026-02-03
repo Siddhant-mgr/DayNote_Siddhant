@@ -15,13 +15,12 @@ namespace DayNote
                 });
 
             builder.Services.AddMauiBlazorWebView();
+            
+            // Register services
             builder.Services.AddSingleton<DayNote.Services.DatabaseService>();
             builder.Services.AddSingleton<DayNote.Services.StreakService>();
             builder.Services.AddSingleton<DayNote.Services.PdfService>();
             builder.Services.AddSingleton<DayNote.Services.PinService>();
-            builder.Services.AddHttpClient(); // required for PdfService IHttpClientFactory
-
-            // Theme service existing
             builder.Services.AddSingleton<DayNote.Services.ThemeService>();
 
 #if DEBUG

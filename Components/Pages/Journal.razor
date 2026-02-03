@@ -6,7 +6,7 @@
 @inject DayNote.Services.DatabaseService Db
 @inject DayNote.Services.StreakService StreakService
 @inject DayNote.Services.PdfService PdfService
-@inject DayNote.Services.PinService PinService
+@inject DayNote.Services.PinService PinSvc
 @inject IJSRuntime JS
 @inject NavigationManager Nav
 @implements IDisposable
@@ -15,7 +15,7 @@
     <!-- Welcome Header with Streak Bar -->
     <div class="welcome-section">
         <h1 class="welcome-title">Welcome to DayNote</h1>
-        
+
         <div class="streak-panel" title="Writing streak">
             <div class="streak-top">
                 <div class="streak-emoji">🔥</div>
@@ -85,14 +85,14 @@
     </div>
 
     <!-- Notes List -->
-    <div>
+    <div class="notes-container">
         @if (pagedNotes is null)
         {
-            <p>Loading…</p>
+            <p class="loading-text">Loading…</p>
         }
         else if (!pagedNotes.Any())
         {
-            <p>No entries.</p>
+            <p class="empty-text">No entries. Start writing today!</p>
         }
         else
         {
@@ -100,18 +100,21 @@
                 @foreach (var n in pagedNotes)
                 {
                     <li class="list-group-item">
-                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.75rem">
-                            <div style="flex:1; margin-right:.75rem">
-                                <div style="font-weight:600">@n.Title</div>
-                                <div style="color:var(--muted); font-size:.9rem">@n.CreatedAt.ToLocalTime().ToString("g") &mdash; @n.PrimaryMood</div>
-                                <div style="color:var(--muted); font-size:.9rem">@GetPreview(n.Content)</div>
+                        <div class="note-item">
+                            <div class="note-info">
+                                <div class="note-title">@n.Title</div>
+                                <div class="note-meta">@n.CreatedAt.ToLocalTime().ToString("g") — @GetMoodEmoji(n.PrimaryMood) @n.PrimaryMood</div>
+                                <div class="note-preview">@GetPreview(n.Content)</div>
                             </div>
-                            <div style="display:flex; gap:.5rem; flex-wrap:wrap">
+                            <div class="note-actions">
+                                <button class="btn btn-outline-secondary btn-sm" @onclick="() => View(n.Id)">
+                                    👁️ View
+                                </button>
                                 <button class="btn btn-outline-primary btn-sm" @onclick="() => Edit(n.Id)">
-                                    <span class="bi bi-pencil" aria-hidden="true"></span> Edit
+                                    ✏️ Edit
                                 </button>
                                 <button class="btn btn-outline-danger btn-sm" @onclick="() => Delete(n)">
-                                    <span class="bi bi-trash" aria-hidden="true"></span> Delete
+                                    🗑️ Delete
                                 </button>
                             </div>
                         </div>
@@ -119,13 +122,13 @@
                 }
             </ul>
 
-            <div style="display:flex; gap:.5rem; justify-content:center; margin-top:.75rem; flex-wrap:wrap">
+            <div class="pagination">
                 <button class="btn btn-outline-secondary btn-sm" disabled="@(_page == 1)" @onclick="PrevPage">
-                    <span class="bi bi-chevron-left" aria-hidden="true"></span> Prev
+                    ← Prev
                 </button>
-                <div style="padding:.5rem 1rem; align-self:center">Page @_page of @_totalPages</div>
+                <span class="page-info">Page @_page of @_totalPages</span>
                 <button class="btn btn-outline-secondary btn-sm" disabled="@(_page >= _totalPages)" @onclick="NextPage">
-                    Next <span class="bi bi-chevron-right" aria-hidden="true"></span>
+                    Next →
                 </button>
             </div>
         }
@@ -153,13 +156,11 @@
 
     protected override void OnInitialized()
     {
-        // Subscribe to PIN state changes to force re-render when unlocked
-        PinService.PinStateChanged += OnPinStateChanged;
+        PinSvc.PinStateChanged += OnPinStateChanged;
     }
 
     protected override async Task OnParametersSetAsync()
     {
-        // Load data every time page is navigated to
         await LoadTagsAsync();
         await LoadStreakAsync();
         await LoadPageAsync();
@@ -197,6 +198,8 @@
 
     void ApplyFilters() { _page = 1; _ = LoadPageAsync(); }
 
+    void View(int id) => Nav.NavigateTo($"/note/{id}?Readonly=true");
+
     void Edit(int id) => Nav.NavigateTo($"/note/{id}");
 
     async Task Delete(DayNote.Models.Note n)
@@ -214,8 +217,22 @@
         return s.Length <= 120 ? s : s.Substring(0, 120) + "…";
     }
 
+    string GetMoodEmoji(string? mood) => mood switch
+    {
+        "Happy" => "😊",
+        "Sad" => "😢",
+        "Neutral" => "😐",
+        "Anxious" => "😰",
+        "Excited" => "🤩",
+        "Tired" => "😴",
+        "Angry" => "😠",
+        "Calm" => "😌",
+        "Grateful" => "🙏",
+        _ => "📝"
+    };
+
     public void Dispose()
     {
-        PinService.PinStateChanged -= OnPinStateChanged;
+        PinSvc.PinStateChanged -= OnPinStateChanged;
     }
 }

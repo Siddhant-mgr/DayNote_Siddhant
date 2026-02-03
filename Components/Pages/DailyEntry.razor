@@ -6,7 +6,7 @@
 @using DayNote.Models
 @using Microsoft.AspNetCore.Components.Forms
 
-<h3>Daily Entry — @displayDateText</h3>
+<h3>Daily Entry — @displayDateText @(isReadOnly ? "(Read-Only)" : "")</h3>
 
 @if (!string.IsNullOrEmpty(loadError))
 {
@@ -14,15 +14,16 @@
 }
 else
 {
-    <EditForm OnValidSubmit="SaveAsync">
+    @if (isReadOnly)
+    {
         <div class="form-group" style="margin-top:.5rem">
             <label>Title</label>
-            <InputText class="form-control" @bind-Value="note.Title" />
+            <div class="form-control" style="background-color:var(--surface); cursor:default; padding:.375rem .75rem; border:1px solid var(--card-border);">@note.Title</div>
         </div>
 
         <div style="margin-top:.5rem">
             <label>Content</label>
-            <MarkdownEditorNoJs @bind-Value="note.Content" Rows="12" />
+            <div class="form-control" style="background-color:var(--surface); cursor:default; padding:.375rem .75rem; border:1px solid var(--card-border); white-space:pre-wrap; word-wrap:break-word; min-height:12rem">@note.Content</div>
         </div>
 
         <div style="margin-top:.75rem">
@@ -30,25 +31,18 @@ else
             <div style="display:flex; gap:.5rem; margin-top:.5rem; flex-wrap:wrap">
                 @foreach (var m in moods)
                 {
-                    <label style="display:flex; align-items:center; gap:.35rem;">
-                        <InputRadioGroup @bind-Value="note.PrimaryMood">
-                            <InputRadio Value="@m" />
-                        </InputRadioGroup>
-                        <span class="mood-chip">@m</span>
-                    </label>
+                    var isSelected = note.PrimaryMood == m;
+                    <span class="mood-chip @(isSelected ? "selected" : "")" style="@(isSelected ? "opacity:1; border-color:#ff8c42;" : "opacity:0.5; cursor:default;")">@m</span>
                 }
             </div>
 
             <div style="margin-top:.6rem">
-                <div><em>Secondary (up to 2)</em></div>
+                <div><em>Secondary</em></div>
                 <div style="display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.4rem">
                     @foreach (var m in moods)
                     {
                         var isChecked = selectedSecondary.Contains(m);
-                        <label style="display:flex; align-items:center; gap:.35rem;">
-                            <input type="checkbox" checked="@isChecked" @onclick="() => ToggleSecondary(m)" />
-                            <span style="padding:.2rem .45rem; border-radius:10px; background:#f5f5f5;">@m</span>
-                        </label>
+                        <span style="padding:.2rem .45rem; border-radius:10px; @(isChecked ? "background:#ff8c42; color:white;" : "background:#f5f5f5; opacity:0.5;")">@m</span>
                     }
                 </div>
             </div>
@@ -59,27 +53,83 @@ else
             <div style="display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.4rem">
                 @foreach (var t in selectedTags) { <span class="badge bg-light text-dark">@t</span> }
             </div>
-            <div style="margin-top:.5rem; display:flex; gap:.5rem">
-                <input class="form-control" placeholder="Add tag" @bind="newTag" />
-                <button class="btn btn-sm btn-primary" type="button" @onclick="AddCustomTag">Add</button>
-            </div>
         </div>
 
         <div style="margin-top:.75rem; display:flex; gap:.5rem">
-            <button class="btn btn-primary" type="submit">Save</button>
-            <button class="btn btn-outline-danger" @onclick="DeleteAsync" type="button" disabled="@(exists == false)">Delete</button>
-            <button class="btn btn-link" @onclick="Cancel" type="button">Cancel</button>
+            <button class="btn btn-primary" @onclick="EditEntry">Edit</button>
+            <button class="btn btn-link" @onclick="Cancel">Back</button>
         </div>
+    }
+    else
+    {
+        <EditForm OnValidSubmit="SaveAsync">
+            <div class="form-group" style="margin-top:.5rem">
+                <label>Title</label>
+                <InputText class="form-control" @bind-Value="note.Title" />
+            </div>
 
-        @if (!string.IsNullOrEmpty(message))
-        {
-            <div class="validation-message" style="margin-top:.5rem">@message</div>
-        }
-    </EditForm>
+            <div style="margin-top:.5rem">
+                <label>Content</label>
+                <MarkdownEditorNoJs @bind-Value="note.Content" Rows="12" />
+            </div>
+
+            <div style="margin-top:.75rem">
+                <strong>Mood</strong>
+                <div style="display:flex; gap:.5rem; margin-top:.5rem; flex-wrap:wrap">
+                    @foreach (var m in moods)
+                    {
+                        <label style="display:flex; align-items:center; gap:.35rem;">
+                            <InputRadioGroup @bind-Value="note.PrimaryMood">
+                                <InputRadio Value="@m" />
+                            </InputRadioGroup>
+                            <span class="mood-chip">@m</span>
+                        </label>
+                    }
+                </div>
+
+                <div style="margin-top:.6rem">
+                    <div><em>Secondary (up to 2)</em></div>
+                    <div style="display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.4rem">
+                        @foreach (var m in moods)
+                        {
+                            var isChecked = selectedSecondary.Contains(m);
+                            <label style="display:flex; align-items:center; gap:.35rem;">
+                                <input type="checkbox" checked="@isChecked" @onclick="() => ToggleSecondary(m)" />
+                                <span style="padding:.2rem .45rem; border-radius:10px; background:#f5f5f5;">@m</span>
+                            </label>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top:.75rem">
+                <strong>Tags</strong>
+                <div style="display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.4rem">
+                    @foreach (var t in selectedTags) { <span class="badge bg-light text-dark">@t</span> }
+                </div>
+                <div style="margin-top:.5rem; display:flex; gap:.5rem">
+                    <input class="form-control" placeholder="Add tag" @bind="newTag" />
+                    <button class="btn btn-sm btn-primary" type="button" @onclick="AddCustomTag">Add</button>
+                </div>
+            </div>
+
+            <div style="margin-top:.75rem; display:flex; gap:.5rem">
+                <button class="btn btn-primary" type="submit">Save</button>
+                <button class="btn btn-outline-danger" @onclick="DeleteAsync" type="button" disabled="@(exists == false)">Delete</button>
+                <button class="btn btn-link" @onclick="Cancel" type="button">Cancel</button>
+            </div>
+
+            @if (!string.IsNullOrEmpty(message))
+            {
+                <div class="validation-message" style="margin-top:.5rem">@message</div>
+            }
+        </EditForm>
+    }
 }
 
 @code {
     [Parameter] public string dateString { get; set; } = string.Empty;
+    [SupplyParameterFromQuery] public bool Readonly { get; set; } = false;
 
     DateTime EntryDateUtc = DateTime.MinValue;
     string displayDateText = string.Empty;
@@ -87,6 +137,7 @@ else
     bool exists = false;
     string? message;
     string? loadError;
+    bool isReadOnly = false;
     readonly string[] moods = new[] { "Happy", "Sad", "Neutral", "Anxious", "Excited", "Tired", "Angry", "Calm", "Grateful" };
     HashSet<string> selectedSecondary = new();
     HashSet<string> selectedTags = new(StringComparer.OrdinalIgnoreCase);
@@ -96,6 +147,8 @@ else
     {
         try
         {
+            isReadOnly = Readonly;
+
             if (string.IsNullOrWhiteSpace(dateString))
             {
                 loadError = "No date specified. Redirecting...";
@@ -126,11 +179,9 @@ else
         dateUtc = DateTime.MinValue;
         if (string.IsNullOrWhiteSpace(s)) return false;
         
-        // try exact yyyy-MM-dd first
         if (DateTime.TryParseExact(s, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out dateUtc))
             return true;
         
-        // fallback to general parse
         if (DateTime.TryParse(s, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out dateUtc))
             return true;
         
@@ -201,16 +252,12 @@ else
         }
     }
 
+    void EditEntry() => Nav.NavigateTo($"/daily/{dateString}");
+
     void ToggleSecondary(string mood)
     {
         if (selectedSecondary.Contains(mood)) selectedSecondary.Remove(mood);
         else if (selectedSecondary.Count < 2) selectedSecondary.Add(mood);
-    }
-
-    void ToggleTag(string tag)
-    {
-        if (selectedTags.Contains(tag)) selectedTags.Remove(tag);
-        else selectedTags.Add(tag);
     }
 
     void AddCustomTag()

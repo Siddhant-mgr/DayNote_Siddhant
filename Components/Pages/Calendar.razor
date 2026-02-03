@@ -1,22 +1,20 @@
+﻿
 @page "/calendar"
 @inject DayNote.Services.DatabaseService Db
 @inject NavigationManager Nav
+@inject IJSRuntime JS
 @using System.Globalization
 @using DayNote.Models
 
 <div class="calendar-page">
     <header class="calendar-header">
+        <h1 class="page-title">📅 Calendar</h1>
         <div class="month-nav">
-            <button class="btn-icon" @onclick="PrevMonth" aria-label="Previous month">�</button>
-            <div class="month-title">@viewDate.ToString("Y")</div>
-            <button class="btn-icon" @onclick="NextMonth" aria-label="Next month">�</button>
+            <button class="nav-btn" @onclick="PrevMonth" aria-label="Previous month">←</button>
+            <div class="month-title">@viewDate.ToString("MMMM yyyy")</div>
+            <button class="nav-btn" @onclick="NextMonth" aria-label="Next month">→</button>
         </div>
-
-        <div class="month-actions">
-            <button class="btn btn-sm" @onclick="Today">Today</button>
-            <button class="btn btn-sm btn-outline" @onclick="Refresh">Refresh</button>
-            <button class="btn btn-sm btn-primary" @onclick="CreateForToday">Write Today's Entry</button>
-        </div>
+        <button class="today-btn" @onclick="Today">Today</button>
     </header>
 
     <div class="calendar-grid" role="grid" aria-label="Calendar">
@@ -33,38 +31,62 @@
                 var hasNote = entries.TryGetValue(cell.Date, out var note) && note is not null;
                 var isThisMonth = cell.Date.Month == viewDate.Month;
                 var isToday = cell.Date == DateTime.Today;
-                <article class="calendar-day @(isThisMonth ? "" : "muted") @(isToday ? "today" : "")" role="gridcell">
+
+                <article class="calendar-day @(isThisMonth ? "" : "other-month") @(isToday ? "today" : "") @(hasNote ? "has-entry" : "no-entry")" role="gridcell">
                     <div class="day-top">
-                        <div class="day-number">@cell.Date.Day</div>
+                        <div class="day-number @(isToday ? "today-number" : "")">@cell.Date.Day</div>
                         @if (hasNote)
                         {
-                            <div class="mood-badge" title="@note!.PrimaryMood">@note!.PrimaryMood</div>
+                            <div class="mood-badge">@GetMoodEmoji(note!.PrimaryMood)</div>
                         }
                     </div>
 
-                    <div class="day-body">
-                        @if (hasNote)
-                        {
-                            <div class="entry-title">@note!.Title</div>
-                            <div class="tags">
-                                @foreach (var t in note.Tags?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) ?? Array.Empty<string>())
-                                {
-                                    <span class="chip">@t</span>
-                                }
-                            </div>
-                        }
-                        else
-                        {
-                            <div class="entry-empty">No entry</div>
-                        }
-                    </div>
+                    @if (hasNote)
+                    {
+                        <div class="day-body">
+                            <div class="entry-title">@TruncateTitle(note!.Title)</div>
+                        </div>
+                    }
 
                     <div class="day-actions">
-                        <button class="btn-link small" @onclick="() => OpenDay(cell.Date)">Open</button>
-                        <button class="btn-link small" @onclick="() => QuickCreate(cell.Date)">Quick</button>
+                        <button class="btn-action" @onclick="() => OpenDay(cell.Date, hasNote, note)">
+                            📖 Open
+                        </button>
                     </div>
                 </article>
             }
+        </div>
+    </div>
+
+    <!-- Legend -->
+    <div class="calendar-legend">
+        <div class="legend-item">
+            <span class="legend-dot today-dot"></span>
+            <span>Today</span>
+        </div>
+        <div class="legend-item">
+            <span class="legend-dot entry-dot"></span>
+            <span>Has Entry</span>
+        </div>
+        <div class="legend-item">
+            <span class="legend-dot no-entry-dot"></span>
+            <span>No Entry</span>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="month-stats">
+        <div class="stat-card">
+            <div class="stat-value">@entriesThisMonth</div>
+            <div class="stat-label">Entries</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">@daysInMonth</div>
+            <div class="stat-label">Days</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">@completionRate%</div>
+            <div class="stat-label">Completed</div>
         </div>
     </div>
 </div>
@@ -74,7 +96,11 @@
     record Cell(DateTime Date);
     List<Cell> calendarCells = new();
     Dictionary<DateTime, Note?> entries = new();
-    readonly string[] dayNames = CultureInfo.CurrentCulture.DateTimeFormat.AbbreviatedDayNames;
+    readonly string[] dayNames = new[] { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" };
+
+    int entriesThisMonth = 0;
+    int daysInMonth = 0;
+    int completionRate = 0;
 
     protected override async Task OnInitializedAsync()
     {
@@ -100,7 +126,28 @@
         var results = await Task.WhenAll(tasks);
         for (int i = 0; i < calendarCells.Count; i++)
             entries[calendarCells[i].Date] = results[i];
+        CalculateStats();
         StateHasChanged();
+    }
+
+    void CalculateStats()
+    {
+        var today = DateTime.Today;
+
+        entriesThisMonth = entries.Count(e =>
+            e.Key.Month == viewDate.Month &&
+            e.Key.Year == viewDate.Year &&
+            e.Value != null);
+
+        daysInMonth = DateTime.DaysInMonth(viewDate.Year, viewDate.Month);
+
+        var daysToCount = viewDate.Year == today.Year && viewDate.Month == today.Month
+            ? today.Day
+            : daysInMonth;
+
+        completionRate = daysToCount > 0
+            ? (int)Math.Round((double)entriesThisMonth / daysToCount * 100)
+            : 0;
     }
 
     void PrevMonth()
@@ -124,25 +171,37 @@
         _ = LoadEntriesAsync();
     }
 
-    void Refresh() => _ = LoadEntriesAsync();
-
-    void OpenDay(DateTime date)
+    async Task OpenDay(DateTime date, bool hasNote, Note? note)
     {
-        var url = $"/daily/{date:yyyy-MM-dd}";
-        Nav.NavigateTo(url);
-    }
-
-    async Task QuickCreate(DateTime date)
-    {
-        var existing = await Db.GetDailyEntryAsync(date);
-        if (existing is null)
+        if (hasNote && note != null)
         {
-            var n = new Note { Title = $"Entry {date:yyyy-MM-dd}", Content = string.Empty };
-            await Db.SaveDailyEntryAsync(n, date);
-            await LoadEntriesAsync();
+            // Navigate to NoteEdit page with Readonly=true (same as View in Journal page)
+            Nav.NavigateTo($"/note/{note.Id}?Readonly=true");
         }
-        OpenDay(date);
+        else
+        {
+            // Show alert that there's no journal entry
+            await JS.InvokeVoidAsync("alert", $"No journal entry for {date:MMMM d, yyyy}.");
+        }
     }
 
-    void CreateForToday() => OpenDay(DateTime.Today);
+    string GetMoodEmoji(string? mood) => mood switch
+    {
+        "Happy" => "😊",
+        "Sad" => "😢",
+        "Neutral" => "😐",
+        "Anxious" => "😰",
+        "Excited" => "🤩",
+        "Tired" => "😴",
+        "Angry" => "😠",
+        "Calm" => "😌",
+        "Grateful" => "🙏",
+        _ => "📝"
+    };
+
+    string TruncateTitle(string? title)
+    {
+        if (string.IsNullOrEmpty(title)) return "";
+        return title.Length > 15 ? title.Substring(0, 15) + "…" : title;
+    }
 }

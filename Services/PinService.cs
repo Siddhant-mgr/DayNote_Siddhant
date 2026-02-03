@@ -3,62 +3,86 @@ using Microsoft.Maui.Storage;
 
 namespace DayNote.Services
 {
-    // Simple PIN storage for milestone: Preferences only (plain text). Not production secure.
     public class PinService
     {
         const string Key = "daynote_pin_v1";
-        public bool IsLocked { get; private set; } = true;
+        public bool IsLocked { get; private set; } = false;
         public event Action? PinStateChanged;
 
         public void Initialize()
         {
+            // Lock only if a PIN has been set
             IsLocked = HasPin();
-            PinStateChanged?.Invoke();
         }
 
         public bool HasPin()
         {
-            return Preferences.ContainsKey(Key) && !string.IsNullOrEmpty(Preferences.Get(Key, string.Empty));
+            try
+            {
+                return Preferences.ContainsKey(Key) && !string.IsNullOrEmpty(Preferences.Get(Key, string.Empty));
+            }
+            catch
+            {
+                return false;
+            }
         }
 
         public void SetPin(string pin)
         {
             if (string.IsNullOrEmpty(pin)) throw new ArgumentException(nameof(pin));
-            Preferences.Set(Key, pin);
+            try
+            {
+                Preferences.Set(Key, pin);
+            }
+            catch { }
             IsLocked = false;
             PinStateChanged?.Invoke();
         }
 
         public bool ValidatePin(string pin)
         {
-            var stored = Preferences.ContainsKey(Key) ? Preferences.Get(Key, string.Empty) : null;
-            if (string.IsNullOrEmpty(stored))
+            try
             {
-                IsLocked = false;
-                PinStateChanged?.Invoke();
-                return true;
-            }
+                var stored = Preferences.ContainsKey(Key) ? Preferences.Get(Key, string.Empty) : null;
+                if (string.IsNullOrEmpty(stored))
+                {
+                    IsLocked = false;
+                    PinStateChanged?.Invoke();
+                    return true;
+                }
 
-            var ok = stored == pin;
-            if (ok)
-            {
-                IsLocked = false;
-                PinStateChanged?.Invoke();
+                var ok = stored == pin;
+                if (ok)
+                {
+                    IsLocked = false;
+                    PinStateChanged?.Invoke();
+                }
+                return ok;
             }
-            return ok;
+            catch
+            {
+                return false;
+            }
         }
 
         public void ClearPin()
         {
-            if (Preferences.ContainsKey(Key)) Preferences.Remove(Key);
-            IsLocked = true;
+            try
+            {
+                if (Preferences.ContainsKey(Key)) Preferences.Remove(Key);
+            }
+            catch { }
+            IsLocked = false;
             PinStateChanged?.Invoke();
         }
 
         public void Lock()
         {
-            IsLocked = true;
-            PinStateChanged?.Invoke();
+            if (HasPin())
+            {
+                IsLocked = true;
+                PinStateChanged?.Invoke();
+            }
         }
 
         public void Unlock()
